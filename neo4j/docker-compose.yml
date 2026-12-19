@@ -1,0 +1,15 @@
+services:
+  neo4j:
+    image: neo4j:5-community
+    container_name: kbse-neo4j
+    ports:
+      - "7474:7474" # Neo4j Browser UI
+      - "7687:7687" # Bolt protocol
+    environment:
+      - NEO4J_AUTH=neo4j/kbse2026
+    volumes:
+      - neo4j_data:/data
+      - ./:/var/lib/neo4j/import/kbse:ro
+
+volumes:
+  neo4j_data:
