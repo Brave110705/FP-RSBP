@@ -12,7 +12,7 @@ MERGE (:Role {name: 'ProjectManagementField', label: 'Project Manager'});
 MERGE (:Role {name: 'QualityAssuranceField', label: 'Quality Assurance'});
 
 // 2. Create Project & Required Role Capacities
-MERGE (proj:Project {projectName: 'KBSE Final Project'});
+MERGE (proj:Project {projectName: 'KBSE Final Project'})
 
 WITH proj
 MATCH (fe:Role {name: 'FrontendField'}),
