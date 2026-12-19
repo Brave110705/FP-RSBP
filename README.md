@@ -1,6 +1,6 @@
 # FP-RSBP — Student Team Compatibility Assessment & Role Recommendation
 
-Knowledge-Based System Engineering Final Project (ITS Surabaya, 2026).
+Knowledge-Based System Engineering Final Project
 
 ## Project Structure
 
