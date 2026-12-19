@@ -31,8 +31,11 @@ docker compose up -d
 ```
 Open Neo4j Browser at `http://localhost:7474` (User: `neo4j`, Password: `kbse2026`).
 
-### Option B: Using Neo4j Desktop
-Create or start a local DBMS, open **Neo4j Browser**, and run the scripts in order:
-1. `neo4j/01_schema.cypher`
-2. `neo4j/02_seed_data.cypher`
-3. Any queries from `neo4j/03_queries.cypher`
+### Option B: Using Neo4j Desktop (2.x)
+1. Open **Neo4j Desktop** and select or create a project.
+2. Click **Create** to create a new **Instance** (choose a Neo4j 5.x version and set a password), then click **Start**.
+3. Once running, click **Connect → Query** on the instance card (or open **Query** from the left sidebar).
+4. Run the scripts in order in the Query editor:
+   1. `neo4j/01_schema.cypher`
+   2. `neo4j/02_seed_data.cypher`
+   3. Any queries from `neo4j/03_queries.cypher`
