@@ -1,0 +1,10 @@
+.venv/
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+neo4j/.local-neo4j/
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+.env

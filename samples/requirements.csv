@@ -1,0 +1,5 @@
+role,requiredCapacity
+FrontendField,2
+BackendField,1
+UIUXField,1
+DatabaseField,1

@@ -1,0 +1,6 @@
+studentID,studentName,rank1,rank2,rank3,skills,experience
+S101,Nadia,FrontendField,UIUXField,BackendField,HTML:Advanced;CSS:Advanced;React:Intermediate,Web Portfolio Project
+S102,Rafi,BackendField,DatabaseField,FrontendField,Python:Advanced;FastAPI:Intermediate,REST API Bootcamp
+S103,Salsa,UIUXField,FrontendField,BackendField,Figma:Advanced;CSS:Intermediate,Design Sprint Lead
+S104,Taufik,DatabaseField,BackendField,FrontendField,SQL:Advanced;Neo4j:Intermediate,Database Systems TA
+S105,Vina,FrontendField,BackendField,UIUXField,TypeScript:Intermediate;React:Intermediate,Hackathon Finalist

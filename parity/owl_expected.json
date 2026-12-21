@@ -1,0 +1,70 @@
+{
+  "note": "Expected OWL 2 + SWRL inferences from ontology/team_compatibility.owl and RSBP FP.pdf Section 6.3/6.4 — verify in Protégé with Pellet.",
+  "knownDifferences": [
+    "The OWL ontology (team_compatibility.owl) hardcodes the 3-role project axioms (FrontendField, BackendField, UIUXField with fixed capacities = 1) on Team class definitions, whereas Neo4j reads configurable Project REQUIRES_ROLE {requiredCapacity} relationships dynamically.",
+    "The OWL ontology hand-asserts needsRole(Team_Red, BackendField_Role) so SWRL Rule 4 can fire under the Open World Assumption, whereas Neo4j dynamically derives NEEDS_ROLE from REQUIRES_ROLE minus Rank-1 team member counts.",
+    "Neo4j also provides an extra Understaffed tag (0 < N < C) for capacities > 1, which is not an OWL class in team_compatibility.owl."
+  ],
+  "teams": [
+    {
+      "owlTeamName": "Team_Red",
+      "neo4jTeamName": "Team Red",
+      "expectedClassifications": [
+        "TeamWithInterestClash",
+        "TeamWithMissingRole"
+      ],
+      "expectedNeedsRole": [
+        "BackendField"
+      ]
+    },
+    {
+      "owlTeamName": "Team_Blue",
+      "neo4jTeamName": "Team Blue",
+      "expectedClassifications": [
+        "DiverseTeam",
+        "BalancedTeam"
+      ],
+      "expectedNeedsRole": []
+    }
+  ],
+  "students": [
+    {
+      "studentName": "Andi",
+      "expectedPrimaryRole": "FrontendField",
+      "expectedAlternativeRole": "BackendField"
+    },
+    {
+      "studentName": "Budi",
+      "expectedPrimaryRole": "FrontendField",
+      "expectedAlternativeRole": "UIUXField"
+    },
+    {
+      "studentName": "Citra",
+      "expectedPrimaryRole": "UIUXField",
+      "expectedAlternativeRole": "FrontendField"
+    },
+    {
+      "studentName": "Deni",
+      "expectedPrimaryRole": "FrontendField",
+      "expectedAlternativeRole": "BackendField"
+    },
+    {
+      "studentName": "Eka",
+      "expectedPrimaryRole": "BackendField",
+      "expectedAlternativeRole": "UIUXField"
+    },
+    {
+      "studentName": "Fajar",
+      "expectedPrimaryRole": "UIUXField",
+      "expectedAlternativeRole": "FrontendField"
+    },
+    {
+      "studentName": "Gita",
+      "expectedPrimaryRole": "BackendField",
+      "expectedAlternativeRole": "UIUXField",
+      "expectedSuggestedForTeam": [
+        "Team Red"
+      ]
+    }
+  ]
+}
