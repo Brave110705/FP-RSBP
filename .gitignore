@@ -6,5 +6,6 @@ __pycache__/
 neo4j/.local-neo4j/
 frontend/node_modules/
 frontend/dist/
+frontend/.vite/
 *.tsbuildinfo
 .env
