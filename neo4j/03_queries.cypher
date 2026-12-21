@@ -62,3 +62,49 @@ RETURN t.teamName AS team,
        alt.name AS alternativeRole,
        pref.hasRank AS preferenceRank
 ORDER BY student.studentName, pref.hasRank;
+
+// 6. Mixed-State Team Completion: Match Unassigned Students to Teams Missing Roles
+// Finds teams missing a required role and suggests unassigned students who prefer that role
+MATCH (t:Team)-[:BELONGS_TO_PROJECT]->(p:Project)-[req:REQUIRES_ROLE]->(missingRole:Role)
+OPTIONAL MATCH (t)-[:HAS_MEMBER]->(m:Student)-[:HAS_PRIMARY_INTEREST]->(missingRole)
+WITH t, missingRole, req.requiredCapacity AS cap, count(m) AS currentCount
+WHERE currentCount < cap
+MATCH (unassigned:Student)-[hp:HAS_PREFERENCE]->(pref:InterestPreference)-[:PREFERS_FIELD]->(missingRole)
+WHERE NOT (unassigned)-[:ASSIGNED_TO]->(:Team)
+  AND pref.hasRank <= 2
+RETURN t.teamName AS targetTeam,
+       missingRole.name AS missingRole,
+       unassigned.studentName AS suggestedStudent,
+       pref.hasRank AS preferenceRank,
+       CASE WHEN pref.hasRank = 1 THEN 'Primary Match' ELSE 'Alternative Match' END AS matchType
+ORDER BY t.teamName, pref.hasRank, unassigned.studentName;
+
+// 7. Pre-Formed Teams: Suggest Cross-Team Swaps to Resolve Interest Clashes
+// Finds clashing members in Team A who can swap with a member in Team B holding A's missing role
+MATCH (t1:Team)-[:BELONGS_TO_PROJECT]->(p:Project)-[req1:REQUIRES_ROLE]->(clashRole:Role)
+MATCH (t1)-[:HAS_MEMBER]->(s1:Student)-[:HAS_PRIMARY_INTEREST]->(clashRole)
+WITH t1, p, clashRole, req1.requiredCapacity AS cap1, collect(s1) AS clashingMembers
+WHERE size(clashingMembers) > cap1
+MATCH (t1)-[:BELONGS_TO_PROJECT]->(p)-[:REQUIRES_ROLE]->(missingRole:Role)
+WHERE NOT (t1)-[:HAS_MEMBER]->(:Student)-[:HAS_PRIMARY_INTEREST]->(missingRole)
+MATCH (t2:Team)-[:BELONGS_TO_PROJECT]->(p)
+WHERE t2 <> t1
+MATCH (t2)-[:HAS_MEMBER]->(s2:Student)-[:HAS_PRIMARY_INTEREST]->(missingRole)
+UNWIND clashingMembers AS s1
+RETURN t1.teamName AS clashingTeam,
+       s1.studentName AS moveOutStudent,
+       clashRole.name AS moveOutPrimaryRole,
+       t2.teamName AS partnerTeam,
+       s2.studentName AS moveInStudent,
+       missingRole.name AS fillsMissingRole;
+
+// 8. Unformed Teams: Group Unassigned Students by Primary Interest vs Project Capacity
+// Helps plan/form new balanced teams from unassigned students
+MATCH (p:Project {projectName: 'KBSE Final Project'})-[req:REQUIRES_ROLE]->(r:Role)
+OPTIONAL MATCH (s:Student)-[:HAS_PRIMARY_INTEREST]->(r)
+WHERE NOT (s)-[:ASSIGNED_TO]->(:Team)
+RETURN r.name AS role,
+       req.requiredCapacity AS requiredPerTeam,
+       count(s) AS unassignedCandidates,
+       collect(s.studentName) AS candidateStudents
+ORDER BY r.name;

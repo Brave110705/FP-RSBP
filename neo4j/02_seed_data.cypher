@@ -29,6 +29,7 @@ MERGE (:Student {studentID: 'S003', studentName: 'Citra'});
 MERGE (:Student {studentID: 'S004', studentName: 'Deni'});
 MERGE (:Student {studentID: 'S005', studentName: 'Eka'});
 MERGE (:Student {studentID: 'S006', studentName: 'Fajar'});
+MERGE (:Student {studentID: 'S007', studentName: 'Gita'});
 
 // 4. Create Ranked Interest Preferences
 UNWIND [
@@ -54,7 +55,12 @@ UNWIND [
 
   {sid: 'S006', pid: 'S006_P1', role: 'UIUXField',     rank: 1},
   {sid: 'S006', pid: 'S006_P2', role: 'FrontendField', rank: 2},
-  {sid: 'S006', pid: 'S006_P3', role: 'BackendField',  rank: 3}
+  {sid: 'S006', pid: 'S006_P3', role: 'BackendField',  rank: 3},
+
+  // Gita (Unassigned student for mixed-state team completion)
+  {sid: 'S007', pid: 'S007_P1', role: 'BackendField',  rank: 1},
+  {sid: 'S007', pid: 'S007_P2', role: 'UIUXField',     rank: 2},
+  {sid: 'S007', pid: 'S007_P3', role: 'FrontendField', rank: 3}
 ] AS row
 MATCH (s:Student {studentID: row.sid})
 MATCH (r:Role {name: row.role})
