@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Download, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import type { RoleDef, StudentRec, TeamAssessment } from "../types";
-import { StatusBadge } from "../components/Badge";
+import { proficiencyLabel, StatusBadge } from "../components/Badge";
 import { ExplainExpander } from "../components/ExplainExpander";
 
 interface StudentsPageProps {
@@ -12,7 +12,7 @@ interface StudentsPageProps {
     studentID: string;
     studentName: string;
     ranks: { rank: number; role: string }[];
-    skills: { name: string; proficiencyLevel: string }[];
+    skills: { name: string; proficiencyLevel: number | string; supportsRole?: string | null }[];
     experiences: string[];
     teamName?: string | null;
     assignedRole?: string | null;
@@ -22,7 +22,7 @@ interface StudentsPageProps {
     payload: {
       studentName: string;
       ranks: { rank: number; role: string }[];
-      skills: { name: string; proficiencyLevel: string }[];
+      skills: { name: string; proficiencyLevel: number | string; supportsRole?: string | null }[];
       experiences: string[];
       teamName?: string | null;
       assignedRole?: string | null;
@@ -91,7 +91,15 @@ export function StudentsPage({
     setRank2(byRank.get(2) || "BackendField");
     setRank3(byRank.get(3) || "UIUXField");
     setRank4(byRank.get(4) || "");
-    setSkillsText(st.skills.map((s) => `${s.name}:${s.proficiencyLevel}`).join("; "));
+    setSkillsText(
+      st.skills
+        .map((s) =>
+          s.supportsRole
+            ? `${s.name}:${s.proficiencyLevel}:${s.supportsRole}`
+            : `${s.name}:${s.proficiencyLevel}`
+        )
+        .join("; ")
+    );
     setExperienceText(st.experiences.join("; "));
     setTeamName(st.teamName || "");
     setAssignedRole(st.assignedRole || "");
@@ -112,8 +120,12 @@ export function StudentsPage({
       .map((s) => s.trim())
       .filter(Boolean)
       .map((item) => {
-        const [n, lvl] = item.split(":");
-        return { name: n.trim(), proficiencyLevel: (lvl || "Intermediate").trim() };
+        const parts = item.split(":");
+        return {
+          name: parts[0].trim(),
+          proficiencyLevel: (parts[1] || "3").trim(),
+          supportsRole: parts[2] ? parts[2].trim() : null,
+        };
       });
     const experiences = experienceText
       .split(";")
@@ -180,8 +192,8 @@ export function StudentsPage({
               Role Recommendations &amp; Student Profiles ({students.length})
             </h2>
             <p className="card-subtitle">
-              Primary roles (Rank 1), Rank 2 alternatives, clash-resolving options, and
-              HighlyIncompatibleAssignment alerts.
+              Primary roles (Rank 1), Rank 2 alternatives, clash-resolving options, numeric 1–5
+              skills with role support, and HighlyIncompatibleAssignment alerts (Query #10).
             </p>
           </div>
         </div>
@@ -204,7 +216,7 @@ export function StudentsPage({
                     <span className="mono badge badge-neutral">{st.studentID}</span>
                     <strong style={{ fontSize: 16 }}>{st.studentName}</strong>
                     <span className="badge badge-neutral">
-                      {st.teamName ? `Team: ${st.teamName}` : "Unassigned"}
+                      {st.teamName ? `${st.teamName} (${st.projectName || "Project"})` : "Unassigned"}
                     </span>
                     {st.assignedRole && (
                       <span className="mono badge badge-neutral">
@@ -258,7 +270,14 @@ export function StudentsPage({
                     {st.skills.length > 0 && (
                       <span>
                         <strong>Skills:</strong>{" "}
-                        {st.skills.map((sk) => `${sk.name} (${sk.proficiencyLevel})`).join(", ")}
+                        {st.skills
+                          .map(
+                            (sk) =>
+                              `${sk.label || sk.name} (${proficiencyLabel(sk.proficiencyLevel)}${
+                                sk.supportsRole ? ` → ${sk.supportsRole}` : ""
+                              })`
+                          )
+                          .join(", ")}
                       </span>
                     )}
                     {st.experiences.length > 0 && (
@@ -306,8 +325,8 @@ export function StudentsPage({
                 {editingId ? `Edit Student ${editingId}` : "Add Student"}
               </h2>
               <p className="card-subtitle">
-                Saving automatically re-derives primary interest, recommended role, and
-                alternative role in Neo4j.
+                Proficiency accepts 1–5 or Beginner (1) / Intermediate (3) / Advanced (5).
+                Optional 3rd part specifies SUPPORTS_ROLE (e.g. React:4:FrontendField).
               </p>
             </div>
             {editingId && (
@@ -331,7 +350,7 @@ export function StudentsPage({
                   disabled={Boolean(editingId)}
                   value={studentID}
                   onChange={(e) => setStudentID(e.target.value)}
-                  placeholder="S015"
+                  placeholder="S021"
                 />
               </div>
               <div className="field">
@@ -413,11 +432,11 @@ export function StudentsPage({
             </div>
             <div className="form-grid">
               <div className="field">
-                <label>Skills (e.g. HTML:Advanced;CSS:Intermediate)</label>
+                <label>Skills (Name:Level or Name:Level:Role)</label>
                 <input
                   value={skillsText}
                   onChange={(e) => setSkillsText(e.target.value)}
-                  placeholder="HTML:Advanced;CSS:Intermediate"
+                  placeholder="React:4:FrontendField;Python:3:BackendField"
                 />
               </div>
               <div className="field">
@@ -425,7 +444,7 @@ export function StudentsPage({
                 <input
                   value={experienceText}
                   onChange={(e) => setExperienceText(e.target.value)}
-                  placeholder="Web Portal Project"
+                  placeholder="Web Development Internship"
                 />
               </div>
             </div>
@@ -444,7 +463,7 @@ export function StudentsPage({
               <h2 className="card-title">Import students.csv</h2>
               <p className="card-subtitle">
                 Columns: <span className="mono">studentID,studentName,rank1,rank2,rank3,skills,experience</span>.
-                Validates every row before importing.
+                Accepts numeric 1–5 or Beginner/Intermediate/Advanced proficiency.
               </p>
             </div>
             <a className="btn btn-outline-ink btn-sm" href="/api/csv/samples/students" download>

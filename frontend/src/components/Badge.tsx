@@ -31,11 +31,11 @@ export function StatusBadge({ status }: { status: string }) {
       </span>
     );
   }
-  if (status === "Understaffed") {
+  if (status === "TeamWithUnderfilledRole") {
     return (
       <span className="badge badge-understaffed">
         <Users size={14} aria-hidden="true" />
-        Understaffed
+        TeamWithUnderfilledRole
       </span>
     );
   }
@@ -48,4 +48,21 @@ export function StatusBadge({ status }: { status: string }) {
     );
   }
   return <span className="badge badge-neutral">{status}</span>;
+}
+
+export function proficiencyLabel(level: number): string {
+  switch (level) {
+    case 1:
+      return "1 - Beginner";
+    case 2:
+      return "2 - Basic";
+    case 3:
+      return "3 - Intermediate";
+    case 4:
+      return "4 - Proficient";
+    case 5:
+      return "5 - Advanced";
+    default:
+      return `${level}`;
+  }
 }

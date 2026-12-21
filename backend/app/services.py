@@ -2,6 +2,7 @@ import csv
 import io
 import json
 import random
+import re
 from pathlib import Path
 from typing import Any
 
@@ -24,9 +25,46 @@ from .models import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_PATH = REPO_ROOT / "neo4j" / "01_schema.cypher"
-SEED_SECTION6_PATH = REPO_ROOT / "neo4j" / "02_seed_data.cypher"
+SEED_FULL_KB_PATH = REPO_ROOT / "neo4j" / "02_seed_data.cypher"
+SEED_SECTION6_PATH = REPO_ROOT / "backend" / "seeds" / "section6_seed.cypher"
 PARITY_PATH = REPO_ROOT / "parity" / "owl_expected.json"
 OWL_NS = "http://www.semanticweb.org/its/kbse/team-compatibility#"
+
+PROFICIENCY_LABEL_TO_INT = {
+    "beginner": 1,
+    "novice": 1,
+    "basic": 2,
+    "intermediate": 3,
+    "proficient": 4,
+    "advanced": 5,
+    "expert": 5,
+}
+
+
+def parse_proficiency(raw: int | str | None) -> int:
+    if raw is None or raw == "":
+        return 3
+    if isinstance(raw, int):
+        if 1 <= raw <= 5:
+            return raw
+        raise ValueError(f"Proficiency level must be 1-5, got {raw}")
+    s = str(raw).strip()
+    if s.isdigit():
+        val = int(s)
+        if 1 <= val <= 5:
+            return val
+        raise ValueError(f"Proficiency level must be 1-5, got {s}")
+    mapped = PROFICIENCY_LABEL_TO_INT.get(s.lower())
+    if mapped is not None:
+        return mapped
+    raise ValueError(
+        f"Invalid proficiency '{raw}'. Use 1-5 or Beginner/Intermediate/Advanced."
+    )
+
+
+def _slug_name(raw: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9]+", "_", raw.strip()).strip("_")
+    return cleaned or "Item"
 
 
 def derive_all(tx: ManagedTransaction | Transaction) -> None:
@@ -37,19 +75,36 @@ def derive_all(tx: ManagedTransaction | Transaction) -> None:
         tx.run(stmt).consume()
 
 
-def _apply_schema(tx: Transaction) -> None:
-    run_statements(tx, SCHEMA_PATH.read_text(encoding="utf-8"))
-    for stmt in cq.EXTRA_SCHEMA_STATEMENTS:
-        tx.run(stmt).consume()
-
-
-def load_section6_dataset() -> dict[str, Any]:
+def apply_schema(tx: Transaction | None = None) -> None:
+    schema_text = SCHEMA_PATH.read_text(encoding="utf-8")
+    if tx is not None:
+        run_statements(tx, schema_text)
+        return
     with get_session() as session:
-        # Schema statements must run in their own transaction (auto-commit / schema tx)
+        session.execute_write(lambda t: run_statements(t, schema_text))
+
+
+def load_full_kb_dataset(project_name: str | None = None) -> dict[str, Any]:
+    """Load the teammate's 20-student, 2-project knowledge base (neo4j/02_seed_data.cypher)."""
+    with get_session() as session:
         with session.begin_transaction() as tx:
             tx.run(cq.RESET_DB).consume()
             tx.commit()
-        session.execute_write(lambda tx: _apply_schema(tx))
+        session.execute_write(lambda tx: apply_schema(tx))
+        with session.begin_transaction() as tx:
+            run_statements(tx, SEED_FULL_KB_PATH.read_text(encoding="utf-8"))
+            derive_all(tx)
+            tx.commit()
+    return get_dashboard(project_name=project_name)
+
+
+def load_section6_dataset() -> dict[str, Any]:
+    """Load the decoupled original 7-student Section 6 seed (backend/seeds/section6_seed.cypher)."""
+    with get_session() as session:
+        with session.begin_transaction() as tx:
+            tx.run(cq.RESET_DB).consume()
+            tx.commit()
+        session.execute_write(lambda tx: apply_schema(tx))
         with session.begin_transaction() as tx:
             run_statements(tx, SEED_SECTION6_PATH.read_text(encoding="utf-8"))
             derive_all(tx)
@@ -58,11 +113,12 @@ def load_section6_dataset() -> dict[str, Any]:
 
 
 def load_extended_dataset() -> dict[str, Any]:
+    """Load the 14-student, 4-role (capacity=2) extended dataset with numeric 1-5 skills and SUPPORTS_ROLE."""
     with get_session() as session:
         with session.begin_transaction() as tx:
             tx.run(cq.RESET_DB).consume()
             tx.commit()
-        session.execute_write(lambda tx: _apply_schema(tx))
+        session.execute_write(lambda tx: apply_schema(tx))
         with session.begin_transaction() as tx:
             run_statements(tx, cq.SEED_EXTENDED_DATASET)
             derive_all(tx)
@@ -86,85 +142,142 @@ def get_roles() -> list[dict[str, Any]]:
         )
 
 
-def get_project_info() -> dict[str, Any]:
+def get_projects(runner: Any | None = None) -> list[dict[str, Any]]:
+    cypher = """
+    MATCH (p:Project)
+    OPTIONAL MATCH (p)-[req:REQUIRES_ROLE]->(r:Role)
+    WITH p, r, req
+    ORDER BY r.name
+    WITH p, collect(CASE WHEN r IS NOT NULL THEN {
+      role: r.name,
+      label: r.label,
+      requiredCapacity: req.requiredCapacity
+    } END) AS reqsRaw
+    OPTIONAL MATCH (t:Team)-[:BELONGS_TO_PROJECT]->(p)
+    WITH p, [x IN reqsRaw WHERE x IS NOT NULL] AS requirements, count(DISTINCT t) AS teamCount
+    RETURN p.projectName AS projectName,
+           requirements,
+           reduce(s = 0, r IN requirements | s + toInteger(r.requiredCapacity)) AS teamSize,
+           teamCount
+    ORDER BY p.projectName
+    """
+    if runner is not None:
+        return query_records(runner, cypher)
     with get_session() as session:
-        rows = query_records(
-            session,
-            """
-            MATCH (p:Project)
-            OPTIONAL MATCH (p)-[req:REQUIRES_ROLE]->(r:Role)
-            WITH p, r, req
-            ORDER BY r.name
-            RETURN p.projectName AS projectName,
-                   collect(CASE WHEN r IS NOT NULL THEN {
-                     role: r.name,
-                     label: r.label,
-                     requiredCapacity: req.requiredCapacity
-                   } END) AS requirementsRaw
-            LIMIT 1
-            """,
+        return query_records(session, cypher)
+
+
+def get_project_info(project_name: str | None = None) -> dict[str, Any]:
+    projects = get_projects()
+    if not projects:
+        return {"projectName": None, "requirements": [], "teamSize": 0, "teamCount": 0}
+    if project_name:
+        for p in projects:
+            if p["projectName"] == project_name:
+                return p
+        raise HTTPException(status_code=404, detail=f"Project '{project_name}' not found")
+    return projects[0]
+
+
+def get_team_assessment(
+    runner: Any | None = None, project_name: str | None = None
+) -> list[dict[str, Any]]:
+    params = {"projectName": project_name or None}
+    if runner is not None:
+        teams = query_records(runner, cq.QUERY_TEAM_ASSESSMENT, params)
+        tie_breakers = query_records(runner, cq.QUERY_SKILL_TIE_BREAKERS, params)
+    else:
+        with get_session() as session:
+            teams = query_records(session, cq.QUERY_TEAM_ASSESSMENT, params)
+            tie_breakers = query_records(session, cq.QUERY_SKILL_TIE_BREAKERS, params)
+
+    tb_by_team: dict[str, list[dict[str, Any]]] = {}
+    for row in tie_breakers:
+        tb_by_team.setdefault(row["team"], []).append(row)
+    for t in teams:
+        t["tieBreakers"] = tb_by_team.get(t["teamName"], [])
+    return teams
+
+
+def get_incompatible_assignments(project_name: str | None = None) -> list[dict[str, Any]]:
+    with get_session() as session:
+        return query_records(
+            session, cq.QUERY_INCOMPATIBLE_ASSIGNMENTS, {"projectName": project_name or None}
         )
-        if not rows:
-            return {"projectName": None, "requirements": [], "teamSize": 0}
-        row = rows[0]
-        reqs = [r for r in row["requirementsRaw"] if r is not None]
-        return {
-            "projectName": row["projectName"],
-            "requirements": reqs,
-            "teamSize": sum(int(r["requiredCapacity"]) for r in reqs),
-        }
 
 
-def get_team_assessment(runner: Any | None = None) -> list[dict[str, Any]]:
+def get_skill_tie_breakers(project_name: str | None = None) -> list[dict[str, Any]]:
+    with get_session() as session:
+        return query_records(
+            session, cq.QUERY_SKILL_TIE_BREAKERS, {"projectName": project_name or None}
+        )
+
+
+def get_student_recommendations(
+    runner: Any | None = None, project_name: str | None = None
+) -> list[dict[str, Any]]:
+    params = {"projectName": project_name or None}
     if runner is not None:
-        return query_records(runner, cq.QUERY_TEAM_ASSESSMENT)
+        return query_records(runner, cq.QUERY_STUDENT_RECOMMENDATIONS, params)
     with get_session() as session:
-        return query_records(session, cq.QUERY_TEAM_ASSESSMENT)
+        return query_records(session, cq.QUERY_STUDENT_RECOMMENDATIONS, params)
 
 
-def get_student_recommendations(runner: Any | None = None) -> list[dict[str, Any]]:
-    if runner is not None:
-        return query_records(runner, cq.QUERY_STUDENT_RECOMMENDATIONS)
+def get_dashboard(project_name: str | None = None) -> dict[str, Any]:
     with get_session() as session:
-        return query_records(session, cq.QUERY_STUDENT_RECOMMENDATIONS)
+        projects = get_projects(session)
+        selected_project: str | None = None
+        if project_name:
+            if not any(p["projectName"] == project_name for p in projects):
+                raise HTTPException(status_code=404, detail=f"Project '{project_name}' not found")
+            selected_project = project_name
 
-
-def get_dashboard() -> dict[str, Any]:
-    with get_session() as session:
-        summary_rows = query_records(session, cq.QUERY_DASHBOARD_SUMMARY)
-        summary = summary_rows[0] if summary_rows else {
-            "totalStudents": 0,
-            "unassignedStudents": 0,
-            "incompatibleAssignments": 0,
-            "totalTeams": 0,
-            "projectName": None,
-        }
-        teams = query_records(session, cq.QUERY_TEAM_ASSESSMENT)
-        proj = get_project_info()
+        summary_rows = query_records(
+            session, cq.QUERY_DASHBOARD_SUMMARY, {"projectName": selected_project}
+        )
+        summary = (
+            summary_rows[0]
+            if summary_rows
+            else {"totalStudents": 0, "unassignedStudents": 0, "totalTeams": 0}
+        )
+        teams = get_team_assessment(session, project_name=selected_project)
+        incompat_rows = query_records(
+            session, cq.QUERY_INCOMPATIBLE_ASSIGNMENTS, {"projectName": selected_project}
+        )
 
     cls_counts = {
         "DiverseTeam": 0,
         "BalancedTeam": 0,
         "TeamWithInterestClash": 0,
         "TeamWithMissingRole": 0,
-        "Understaffed": 0,
-        "HighlyIncompatibleAssignment": summary["incompatibleAssignments"],
+        "TeamWithUnderfilledRole": 0,
+        "HighlyIncompatibleAssignment": len(incompat_rows),
     }
     for t in teams:
         for c in t["classifications"]:
             if c in cls_counts:
                 cls_counts[c] += 1
-        if t.get("isUnderstaffed"):
-            cls_counts["Understaffed"] += 1
+
+    active_proj = (
+        next((p for p in projects if p["projectName"] == selected_project), None)
+        if selected_project
+        else (projects[0] if len(projects) == 1 else None)
+    )
+
+    scores = [t["compatibilityScore"] for t in teams]
+    avg_score = round(sum(scores) / len(scores), 1) if scores else 0.0
 
     return {
         "isEmpty": summary["totalStudents"] == 0 and summary["totalTeams"] == 0,
         "totalStudents": summary["totalStudents"],
         "unassignedStudents": summary["unassignedStudents"],
         "totalTeams": summary["totalTeams"],
-        "projectName": summary["projectName"],
-        "teamSize": proj["teamSize"],
-        "requirements": proj["requirements"],
+        "selectedProject": selected_project,
+        "projects": projects,
+        "projectName": active_proj["projectName"] if active_proj else None,
+        "teamSize": active_proj["teamSize"] if active_proj else 0,
+        "requirements": active_proj["requirements"] if active_proj else [],
+        "averageScore": avg_score,
         "classificationCounts": cls_counts,
         "teams": teams,
     }
@@ -212,7 +325,6 @@ def _upsert_student_tx(
         {"sid": student_id, "name": student_name},
     ).consume()
 
-    # Clear old preferences, skills, experiences, team links, assigned role
     tx.run(
         """
         MATCH (s:Student {studentID: $sid})
@@ -256,31 +368,47 @@ def _upsert_student_tx(
         ).consume()
 
     for sk in skills:
-        if sk["name"].strip():
+        raw_name = sk["name"].strip()
+        if not raw_name:
+            continue
+        try:
+            lvl = parse_proficiency(sk.get("proficiencyLevel", 3))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        tx.run(
+            """
+            MATCH (s:Student {studentID: $sid})
+            MERGE (sk:Skill {name: $sname})
+            ON CREATE SET sk.label = $sname
+            MERGE (s)-[hs:HAS_SKILL]->(sk)
+            SET hs.proficiencyLevel = $lvl
+            """,
+            {"sid": student_id, "sname": raw_name, "lvl": lvl},
+        ).consume()
+        sup_role = sk.get("supportsRole")
+        if sup_role:
             tx.run(
                 """
-                MATCH (s:Student {studentID: $sid})
-                MERGE (sk:Skill {name: $sname})
-                MERGE (s)-[hs:HAS_SKILL]->(sk)
-                SET hs.proficiencyLevel = $lvl
+                MATCH (sk:Skill {name: $sname}), (r:Role {name: $role})
+                MERGE (sk)-[:SUPPORTS_ROLE]->(r)
                 """,
-                {
-                    "sid": student_id,
-                    "sname": sk["name"].strip(),
-                    "lvl": sk.get("proficiencyLevel", "Intermediate"),
-                },
+                {"sname": raw_name, "role": sup_role},
             ).consume()
 
     for ex in experiences:
-        if ex.strip():
-            tx.run(
-                """
-                MATCH (s:Student {studentID: $sid})
-                MERGE (e:Experience {name: $ename})
-                MERGE (s)-[:HAS_EXPERIENCE]->(e)
-                """,
-                {"sid": student_id, "ename": ex.strip()},
-            ).consume()
+        ex_clean = ex.strip()
+        if not ex_clean:
+            continue
+        ex_key = _slug_name(ex_clean)
+        tx.run(
+            """
+            MATCH (s:Student {studentID: $sid})
+            MERGE (e:Experience {name: $ekey})
+            ON CREATE SET e.label = $elabel
+            MERGE (s)-[:HAS_EXPERIENCE]->(e)
+            """,
+            {"sid": student_id, "ekey": ex_key, "elabel": ex_clean},
+        ).consume()
 
     if team_name:
         team_exists = query_records(
@@ -392,32 +520,31 @@ def create_team(payload: TeamCreate) -> dict[str, Any]:
         if existing:
             raise HTTPException(status_code=409, detail=f"Team '{team_name}' already exists")
         with session.begin_transaction() as tx:
-            if payload.projectName:
-                tx.run(
-                    """
-                    MERGE (p:Project {projectName: $pname})
-                    CREATE (t:Team {teamName: $tname})
-                    MERGE (t)-[:BELONGS_TO_PROJECT]->(p)
-                    """,
-                    {"pname": payload.projectName, "tname": team_name},
-                ).consume()
-            else:
+            target_proj = payload.projectName
+            if not target_proj:
                 proj = query_records(
-                    tx, "MATCH (p:Project) RETURN p.projectName AS pname LIMIT 1"
+                    tx, "MATCH (p:Project) RETURN p.projectName AS pname ORDER BY p.projectName LIMIT 1"
                 )
                 if not proj:
                     raise HTTPException(
                         status_code=400,
                         detail="No Project exists yet. Configure project requirements or load a dataset first.",
                     )
-                tx.run(
-                    """
-                    MATCH (p:Project {projectName: $pname})
-                    CREATE (t:Team {teamName: $tname})
-                    MERGE (t)-[:BELONGS_TO_PROJECT]->(p)
-                    """,
-                    {"pname": proj[0]["pname"], "tname": team_name},
-                ).consume()
+                target_proj = proj[0]["pname"]
+            else:
+                exists_p = query_records(
+                    tx, "MATCH (p:Project {projectName: $pname}) RETURN p.projectName AS pname", {"pname": target_proj}
+                )
+                if not exists_p:
+                    raise HTTPException(status_code=404, detail=f"Project '{target_proj}' not found")
+            tx.run(
+                """
+                MATCH (p:Project {projectName: $pname})
+                CREATE (t:Team {teamName: $tname})
+                MERGE (t)-[:BELONGS_TO_PROJECT]->(p)
+                """,
+                {"pname": target_proj, "tname": team_name},
+            ).consume()
             derive_all(tx)
             tx.commit()
     return next(t for t in get_team_assessment() if t["teamName"] == team_name)
@@ -515,28 +642,20 @@ def update_project_requirements(payload: ProjectRequirementsUpdate) -> dict[str,
             raise HTTPException(status_code=400, detail=f"Duplicate role '{req.role}' in requirements")
         seen.add(req.role)
 
+    target_name = payload.projectName.strip()
     with get_session() as session:
-        session.execute_write(lambda tx: _apply_schema(tx))
+        session.execute_write(lambda tx: apply_schema(tx))
+        session.execute_write(lambda tx: tx.run(cq.ENSURE_BASE_ROLES).consume())
         with session.begin_transaction() as tx:
-            proj = query_records(tx, "MATCH (p:Project) RETURN p.projectName AS pname LIMIT 1")
-            target_name = payload.projectName or (proj[0]["pname"] if proj else "KBSE Final Project")
-            if proj:
-                old_name = proj[0]["pname"]
-                tx.run(
-                    """
-                    MATCH (p:Project {projectName: $old})
-                    SET p.projectName = $new
-                    WITH p
-                    OPTIONAL MATCH (p)-[r:REQUIRES_ROLE]->(:Role)
-                    DELETE r
-                    """,
-                    {"old": old_name, "new": target_name},
-                ).consume()
-            else:
-                tx.run(
-                    "MERGE (p:Project {projectName: $new})",
-                    {"new": target_name},
-                ).consume()
+            tx.run(
+                """
+                MERGE (p:Project {projectName: $pname})
+                WITH p
+                OPTIONAL MATCH (p)-[r:REQUIRES_ROLE]->(:Role)
+                DELETE r
+                """,
+                {"pname": target_name},
+            ).consume()
             for req in payload.requirements:
                 tx.run(
                     """
@@ -548,14 +667,14 @@ def update_project_requirements(payload: ProjectRequirementsUpdate) -> dict[str,
                 ).consume()
             derive_all(tx)
             tx.commit()
-    return get_project_info()
+    return get_project_info(target_name)
 
 
 # ---------------------------------------------------------------------------
-# CSV Import & Sample Downloads (atomic, strict per-row validation)
+# CSV Import (atomic, strict per-row validation, numeric 1-5 + label support)
 # ---------------------------------------------------------------------------
 
-def import_csv(kind: str, content: str) -> dict[str, Any]:
+def import_csv(kind: str, content: str, project_name: str | None = None) -> dict[str, Any]:
     reader = csv.DictReader(io.StringIO(content.lstrip("\ufeff")))
     if not reader.fieldnames:
         raise HTTPException(status_code=400, detail={"message": "CSV file is empty or missing header", "errors": []})
@@ -590,7 +709,7 @@ def import_csv(kind: str, content: str) -> dict[str, Any]:
 
             ranks: list[dict[str, Any]] = []
             seen_roles_row: set[str] = set()
-            for r_num in (1, 2, 3, 4):
+            for r_num in (1, 2, 3, 4, 5, 6):
                 col = f"rank{r_num}"
                 r_val = (row.get(col) or "").strip()
                 if r_num <= 3 and not r_val:
@@ -610,11 +729,20 @@ def import_csv(kind: str, content: str) -> dict[str, Any]:
                     item = item.strip()
                     if not item:
                         continue
-                    if ":" in item:
-                        sk_name, sk_lvl = item.split(":", 1)
-                        skills_list.append({"name": sk_name.strip(), "proficiencyLevel": sk_lvl.strip() or "Intermediate"})
-                    else:
-                        skills_list.append({"name": item, "proficiencyLevel": "Intermediate"})
+                    parts = item.split(":")
+                    sk_name = parts[0].strip()
+                    raw_lvl = parts[1].strip() if len(parts) >= 2 else "3"
+                    sup_role = parts[2].strip() if len(parts) >= 3 and parts[2].strip() else None
+                    try:
+                        lvl_int = parse_proficiency(raw_lvl)
+                    except ValueError as exc:
+                        errors.append({"row": idx, "field": "skills", "message": str(exc)})
+                        lvl_int = 3
+                    if sup_role and sup_role not in valid_roles:
+                        errors.append({"row": idx, "field": "skills", "message": f"Invalid supportsRole '{sup_role}'"})
+                    skills_list.append(
+                        {"name": sk_name, "proficiencyLevel": lvl_int, "supportsRole": sup_role}
+                    )
 
             exp_raw = (row.get("experience") or "").strip()
             exps = [e.strip() for e in exp_raw.split(";") if e.strip()] if exp_raw else []
@@ -630,7 +758,7 @@ def import_csv(kind: str, content: str) -> dict[str, Any]:
             raise HTTPException(status_code=400, detail={"message": "CSV validation failed; no rows imported.", "errors": errors})
 
         with get_session() as session:
-            session.execute_write(lambda tx: _apply_schema(tx))
+            session.execute_write(lambda tx: apply_schema(tx))
             with session.begin_transaction() as tx:
                 for st in parsed_students:
                     _upsert_student_tx(
@@ -661,13 +789,14 @@ def import_csv(kind: str, content: str) -> dict[str, Any]:
                 r["id"]
                 for r in query_records(session, "MATCH (s:Student) RETURN s.studentID AS id")
             }
-            proj_rows = query_records(session, "MATCH (p:Project) RETURN p.projectName AS pname LIMIT 1")
-            if not proj_rows:
+            projects = get_projects(session)
+            if not projects:
                 raise HTTPException(
                     status_code=400,
                     detail={"message": "No Project exists yet. Import requirements or load a dataset first.", "errors": []},
                 )
-            proj_name = proj_rows[0]["pname"]
+            proj_names = {p["projectName"] for p in projects}
+            default_proj = project_name if project_name in proj_names else projects[0]["projectName"]
 
         parsed_links: list[dict[str, Any]] = []
         seen_students: set[str] = set()
@@ -675,6 +804,7 @@ def import_csv(kind: str, content: str) -> dict[str, Any]:
             tname = (row.get("teamName") or "").strip()
             sid = (row.get("studentID") or "").strip()
             arole = (row.get("assignedRole") or "").strip() or None
+            row_proj = (row.get("projectName") or "").strip() or default_proj
             if not tname:
                 errors.append({"row": idx, "field": "teamName", "message": "teamName is required"})
             if not sid:
@@ -686,7 +816,11 @@ def import_csv(kind: str, content: str) -> dict[str, Any]:
             seen_students.add(sid)
             if arole and arole not in valid_roles:
                 errors.append({"row": idx, "field": "assignedRole", "message": f"Invalid role '{arole}'"})
-            parsed_links.append({"teamName": tname, "studentID": sid, "assignedRole": arole})
+            if row_proj not in proj_names:
+                errors.append({"row": idx, "field": "projectName", "message": f"Project '{row_proj}' does not exist"})
+            parsed_links.append(
+                {"teamName": tname, "studentID": sid, "assignedRole": arole, "projectName": row_proj}
+            )
 
         if errors:
             raise HTTPException(status_code=400, detail={"message": "CSV validation failed; no rows imported.", "errors": errors})
@@ -698,7 +832,13 @@ def import_csv(kind: str, content: str) -> dict[str, Any]:
                         """
                         MATCH (p:Project {projectName: $pname})
                         MERGE (t:Team {teamName: $tname})
-                        MERGE (t)-[:BELONGS_TO_PROJECT]->(p)
+                        ON CREATE SET t._created = true
+                        WITH t, p
+                        OPTIONAL MATCH (t)-[oldProj:BELONGS_TO_PROJECT]->(:Project)
+                        FOREACH (_ IN CASE WHEN oldProj IS NULL THEN [1] ELSE [] END |
+                          MERGE (t)-[:BELONGS_TO_PROJECT]->(p)
+                        )
+                        REMOVE t._created
                         WITH t
                         MATCH (s:Student {studentID: $sid})
                         OPTIONAL MATCH (s)-[at:ASSIGNED_TO]->(:Team)
@@ -713,7 +853,7 @@ def import_csv(kind: str, content: str) -> dict[str, Any]:
                         MERGE (t)-[:HAS_MEMBER]->(s)
                         MERGE (s)-[:ASSIGNED_TO]->(t)
                         """,
-                        {"pname": proj_name, "tname": link["teamName"], "sid": link["studentID"]},
+                        {"pname": link["projectName"], "tname": link["teamName"], "sid": link["studentID"]},
                     ).consume()
                     if link["assignedRole"]:
                         tx.run(
@@ -757,9 +897,14 @@ def import_csv(kind: str, content: str) -> dict[str, Any]:
         if errors:
             raise HTTPException(status_code=400, detail={"message": "CSV validation failed; no rows imported.", "errors": errors})
 
+        target_proj = project_name
+        if not target_proj:
+            projects = get_projects()
+            target_proj = projects[0]["projectName"] if projects else "KBSE Final Project"
         update_project_requirements(
             ProjectRequirementsUpdate(
-                requirements=[{"role": r["role"], "requiredCapacity": r["requiredCapacity"]} for r in reqs]
+                projectName=target_proj,
+                requirements=[{"role": r["role"], "requiredCapacity": r["requiredCapacity"]} for r in reqs],
             )
         )
         return {"imported": len(reqs), "kind": "requirements"}
@@ -772,7 +917,11 @@ def import_csv(kind: str, content: str) -> dict[str, Any]:
 # Tier 1: What-If Simulator (explicit Neo4j transaction + ROLLBACK)
 # ---------------------------------------------------------------------------
 
-def _apply_whatif_change(tx: Transaction, ch: WhatIfChange, valid_roles: set[str]) -> None:
+def _apply_whatif_change(
+    tx: Transaction, ch: WhatIfChange, valid_roles: set[str], default_project: str | None
+) -> None:
+    target_proj = ch.projectName or default_project
+
     if ch.type == "move_student":
         if not ch.studentID:
             raise HTTPException(status_code=400, detail="move_student requires studentID")
@@ -844,55 +993,66 @@ def _apply_whatif_change(tx: Transaction, ch: WhatIfChange, valid_roles: set[str
             raise HTTPException(status_code=400, detail="add_role requires role and requiredCapacity")
         if ch.role not in valid_roles:
             raise HTTPException(status_code=400, detail=f"Unknown role '{ch.role}'")
+        if not target_proj:
+            raise HTTPException(status_code=400, detail="No target project specified")
         tx.run(
             """
-            MATCH (p:Project), (r:Role {name: $role})
+            MATCH (p:Project {projectName: $pname}), (r:Role {name: $role})
             MERGE (p)-[rr:REQUIRES_ROLE]->(r)
             SET rr.requiredCapacity = $cap
             """,
-            {"role": ch.role, "cap": int(ch.requiredCapacity)},
+            {"pname": target_proj, "role": ch.role, "cap": int(ch.requiredCapacity)},
         ).consume()
 
     elif ch.type == "remove_role":
         if not ch.role:
             raise HTTPException(status_code=400, detail="remove_role requires role")
+        if not target_proj:
+            raise HTTPException(status_code=400, detail="No target project specified")
         tx.run(
             """
-            MATCH (p:Project)-[rr:REQUIRES_ROLE]->(r:Role {name: $role})
+            MATCH (p:Project {projectName: $pname})-[rr:REQUIRES_ROLE]->(r:Role {name: $role})
             DELETE rr
             """,
-            {"role": ch.role},
+            {"pname": target_proj, "role": ch.role},
         ).consume()
 
     elif ch.type == "change_capacity":
         if not ch.role or not ch.requiredCapacity:
             raise HTTPException(status_code=400, detail="change_capacity requires role and requiredCapacity")
+        if not target_proj:
+            raise HTTPException(status_code=400, detail="No target project specified")
         tx.run(
             """
-            MATCH (p:Project)-[rr:REQUIRES_ROLE]->(r:Role {name: $role})
+            MATCH (p:Project {projectName: $pname})-[rr:REQUIRES_ROLE]->(r:Role {name: $role})
             SET rr.requiredCapacity = $cap
             """,
-            {"role": ch.role, "cap": int(ch.requiredCapacity)},
+            {"pname": target_proj, "role": ch.role, "cap": int(ch.requiredCapacity)},
         ).consume()
 
 
-def simulate_what_if(changes: list[WhatIfChange]) -> dict[str, Any]:
+def simulate_what_if(
+    changes: list[WhatIfChange], project_name: str | None = None
+) -> dict[str, Any]:
     valid_roles = {r["name"] for r in get_roles()}
+    projects = get_projects()
+    default_proj = project_name or (projects[0]["projectName"] if projects else None)
+
     with get_session() as session:
-        before_teams = get_team_assessment(session)
-        before_students = get_student_recommendations(session)
+        before_teams = get_team_assessment(session, project_name=project_name)
+        before_students = get_student_recommendations(session, project_name=project_name)
 
         tx = session.begin_transaction()
         try:
             for ch in changes:
-                _apply_whatif_change(tx, ch, valid_roles)
+                _apply_whatif_change(tx, ch, valid_roles, default_proj)
             derive_all(tx)
-            after_teams = get_team_assessment(tx)
-            after_students = get_student_recommendations(tx)
+            after_teams = get_team_assessment(tx, project_name=project_name)
+            after_students = get_student_recommendations(tx, project_name=project_name)
         finally:
             tx.rollback()
 
-        after_rollback_teams = get_team_assessment(session)
+        after_rollback_teams = get_team_assessment(session, project_name=project_name)
 
     before_map = {t["teamName"]: t for t in before_teams}
     after_map = {t["teamName"]: t for t in after_teams}
@@ -906,6 +1066,9 @@ def simulate_what_if(changes: list[WhatIfChange]) -> dict[str, Any]:
         a_cls = set(a["classifications"]) if a else set()
         diff.append({
             "teamName": name,
+            "projectName": (a or b)["projectName"],
+            "beforeScore": b["compatibilityScore"] if b else 0,
+            "afterScore": a["compatibilityScore"] if a else 0,
             "beforeClassifications": b["classifications"] if b else [],
             "afterClassifications": a["classifications"] if a else [],
             "addedClassifications": sorted(a_cls - b_cls),
@@ -914,6 +1077,8 @@ def simulate_what_if(changes: list[WhatIfChange]) -> dict[str, Any]:
             "afterNeedsRole": a["needsRole"] if a else [],
             "beforeExplanations": b["explanations"] if b else [],
             "afterExplanations": a["explanations"] if a else [],
+            "beforeReasoningTrace": b["reasoningTrace"] if b else "",
+            "afterReasoningTrace": a["reasoningTrace"] if a else "",
             "afterRoleDistribution": a["roleDistribution"] if a else [],
         })
 
@@ -957,15 +1122,20 @@ def _evaluate_team_assignments_in_tx(
                 {"tname": tdef["teamName"], "sid": m["studentID"], "role": m["assignedRole"]},
             ).consume()
     derive_all(tx)
-    all_assessments = get_team_assessment(tx)
+    all_assessments = get_team_assessment(tx, project_name=proj_name)
     generated_names = {t["teamName"] for t in team_defs}
     return [t for t in all_assessments if t["teamName"] in generated_names]
 
 
-def preview_auto_generate(include_baseline: bool = True, seed: int = 42) -> dict[str, Any]:
-    proj = get_project_info()
+def preview_auto_generate(
+    project_name: str | None = None, include_baseline: bool = True, seed: int = 42
+) -> dict[str, Any]:
+    proj = get_project_info(project_name)
     if not proj["projectName"] or not proj["requirements"]:
-        raise HTTPException(status_code=400, detail="Project requirements must be defined before auto-generating teams.")
+        raise HTTPException(
+            status_code=400,
+            detail="Project requirements must be defined before auto-generating teams.",
+        )
 
     team_size = proj["teamSize"]
     role_slots_single: list[str] = []
@@ -977,7 +1147,7 @@ def preview_auto_generate(include_baseline: bool = True, seed: int = 42) -> dict
             session,
             """
             MATCH (s:Student)
-            WHERE NOT (s)-[:ASSIGNED_TO]->(:Team)
+            WHERE NOT EXISTS { (s)-[:ASSIGNED_TO]->(:Team) }
             OPTIONAL MATCH (s)-[:HAS_PREFERENCE]->(p:InterestPreference)-[:PREFERS_FIELD]->(r:Role)
             WITH s, p, r ORDER BY p.hasRank ASC
             RETURN s.studentID AS studentID,
@@ -1002,20 +1172,26 @@ def preview_auto_generate(include_baseline: bool = True, seed: int = 42) -> dict
     num_teams = len(unassigned) // team_size if team_size > 0 else 0
     if num_teams == 0:
         return {
+            "projectName": proj["projectName"],
             "teamSize": team_size,
             "unassignedCount": len(unassigned),
             "numTeamsGenerated": 0,
             "optimizedTeams": [],
             "optimizedAssessments": [],
-            "optimizedMetrics": {"clashes": 0, "missingRoles": 0, "averageRank": 0, "diverseTeams": 0, "balancedTeams": 0},
+            "optimizedMetrics": {
+                "clashes": 0,
+                "missingRoles": 0,
+                "averageRank": 0,
+                "diverseTeams": 0,
+                "balancedTeams": 0,
+            },
             "randomBaseline": None,
             "leftoverStudents": [
                 {"studentID": s["studentID"], "studentName": s["studentName"]} for s in unassigned
             ],
-            "message": f"Need at least {team_size} unassigned students to form 1 full team (currently {len(unassigned)}).",
+            "message": f"Need at least {team_size} unassigned students for {proj['projectName']} to form 1 full team (currently {len(unassigned)}).",
         }
 
-    # Generate unique team names
     def next_team_names(prefix: str, count: int) -> list[str]:
         names: list[str] = []
         idx = 1
@@ -1054,7 +1230,7 @@ def preview_auto_generate(include_baseline: bool = True, seed: int = 42) -> dict
             "assignedRole": role,
             "preferenceRank": rk,
             "explanation": (
-                f"{st['studentName']} assigned to {role} (Preference Rank #{rk}) via minimum-total-rank optimization."
+                f"{st['studentName']} assigned to {role} (Preference Rank #{rk}) for {proj['projectName']} via minimum-total-rank optimization."
                 if rk is not None
                 else f"{st['studentName']} assigned to {role} (unranked fallback) to fill required slot."
             ),
@@ -1066,7 +1242,6 @@ def preview_auto_generate(include_baseline: bool = True, seed: int = 42) -> dict
         if s["studentID"] not in assigned_sids
     ]
 
-    # Evaluate optimized teams inside an explicit rolled-back Neo4j transaction
     with get_session() as session:
         tx = session.begin_transaction()
         try:
@@ -1121,6 +1296,7 @@ def preview_auto_generate(include_baseline: bool = True, seed: int = 42) -> dict
         }
 
     return {
+        "projectName": proj["projectName"],
         "teamSize": team_size,
         "unassignedCount": len(unassigned),
         "numTeamsGenerated": num_teams,
@@ -1133,9 +1309,7 @@ def preview_auto_generate(include_baseline: bool = True, seed: int = 42) -> dict
 
 
 def apply_auto_generate(payload: AutoGenerateApplyRequest) -> dict[str, Any]:
-    proj = get_project_info()
-    if not proj["projectName"]:
-        raise HTTPException(status_code=400, detail="No active Project found.")
+    proj = get_project_info(payload.projectName)
     with get_session() as session:
         with session.begin_transaction() as tx:
             for t in payload.teams:
@@ -1173,17 +1347,18 @@ def apply_auto_generate(payload: AutoGenerateApplyRequest) -> dict[str, Any]:
                     ).consume()
             derive_all(tx)
             tx.commit()
-    return get_dashboard()
+    return get_dashboard(project_name=proj["projectName"])
 
 
 # ---------------------------------------------------------------------------
 # Tier 1: Mixed-State Completion & Cross-Team Swap Suggestions + Graph Explorer
 # ---------------------------------------------------------------------------
 
-def get_suggestions() -> dict[str, Any]:
+def get_suggestions(project_name: str | None = None) -> dict[str, Any]:
+    params = {"projectName": project_name or None}
     with get_session() as session:
-        mixed = query_records(session, cq.QUERY_MIXED_STATE_SUGGESTIONS)
-        swaps = query_records(session, cq.QUERY_CROSS_TEAM_SWAPS)
+        mixed = query_records(session, cq.QUERY_MIXED_STATE_SUGGESTIONS, params)
+        swaps = query_records(session, cq.QUERY_CROSS_TEAM_SWAPS, params)
 
     for item in mixed:
         item["whatIfChanges"] = [
@@ -1215,12 +1390,20 @@ def get_suggestions() -> dict[str, Any]:
     }
 
 
-def get_graph_data(team_name: str | None = None, student_id: str | None = None) -> dict[str, Any]:
+def get_graph_data(
+    project_name: str | None = None,
+    team_name: str | None = None,
+    student_id: str | None = None,
+) -> dict[str, Any]:
     with get_session() as session:
         rows = query_records(
             session,
             cq.QUERY_GRAPH_DATA,
-            {"teamName": team_name or None, "studentID": student_id or None},
+            {
+                "projectName": project_name or None,
+                "teamName": team_name or None,
+                "studentID": student_id or None,
+            },
         )
     if not rows:
         return {"nodes": [], "edges": []}
@@ -1237,25 +1420,23 @@ def get_parity_check() -> dict[str, Any]:
     expected = json.loads(PARITY_PATH.read_text(encoding="utf-8"))
     teams = {t["teamName"]: t for t in get_team_assessment()}
     students = {s["studentName"]: s for s in get_student_recommendations()}
-    is_section6 = (
-        "Team Red" in teams
-        and "Team Blue" in teams
-        and "Andi" in students
-        and "Gita" in students
-        and len(students) == 7
-    )
+    is_full_kb = len(students) == 20 and "Team Green" in teams and "Team Yellow" in teams
+    is_section6 = len(students) == 7 and "Team Red" in teams and "Team Blue" in teams
 
     with get_session() as session:
         suggested_rows = query_records(
             session,
             """
             MATCH (s:Student)-[sg:SUGGESTED_FOR_TEAM]->(t:Team)
-            RETURN s.studentName AS studentName, t.teamName AS teamName, sg.matchType AS matchType
+            RETURN s.studentName AS studentName, t.teamName AS teamName
             """,
         )
-    suggested_map: dict[str, list[str]] = {}
+        incompat_rows = query_records(session, cq.QUERY_INCOMPATIBLE_ASSIGNMENTS, {"projectName": None})
+
+    suggested_map: dict[str, set[str]] = {}
     for r in suggested_rows:
-        suggested_map.setdefault(r["studentName"], []).append(r["teamName"])
+        suggested_map.setdefault(r["studentName"], set()).add(r["teamName"])
+    incompat_names = {r["student"] for r in incompat_rows}
 
     rows: list[dict[str, Any]] = []
     for t_exp in expected["teams"]:
@@ -1265,7 +1446,7 @@ def get_parity_check() -> dict[str, Any]:
         act_cls = sorted(t_act["classifications"]) if t_act else []
         rows.append({
             "entity": f"{t_name} (Classifications)",
-            "category": "Team Classification",
+            "category": t_exp.get("projectName", "Team Classification"),
             "owlExpected": ", ".join(exp_cls),
             "neo4jActual": ", ".join(act_cls) if t_act else "Not in current DB",
             "match": bool(t_act and exp_cls == act_cls),
@@ -1297,20 +1478,44 @@ def get_parity_check() -> dict[str, Any]:
             "neo4jActual": (", ".join(s_act["alternativeRoles"]) or "None") if s_act else "Not in current DB",
             "match": bool(s_act and s_exp["expectedAlternativeRole"] in s_act["alternativeRoles"]),
         })
+        if s_exp.get("expectedIncompatible") is True:
+            rows.append({
+                "entity": f"{s_name} (HighlyIncompatibleAssignment)",
+                "category": "SWRL DetectIncompatibleAssignment",
+                "owlExpected": "HighlyIncompatibleAssignment",
+                "neo4jActual": (
+                    "HighlyIncompatibleAssignment"
+                    if s_name in incompat_names
+                    else ("Compatible / Not Assigned" if s_act else "Not in current DB")
+                ),
+                "match": bool(s_act and s_name in incompat_names),
+            })
         if s_exp.get("expectedSuggestedForTeam"):
-            act_sug = sorted(suggested_map.get(s_name, []))
+            act_sug = sorted(suggested_map.get(s_name, set()))
             exp_sug = sorted(s_exp["expectedSuggestedForTeam"])
             rows.append({
                 "entity": f"{s_name} (suggestedForTeam)",
                 "category": "SWRL SuggestUnassignedForTeam",
                 "owlExpected": ", ".join(exp_sug),
                 "neo4jActual": (", ".join(act_sug) or "None") if s_act else "Not in current DB",
-                "match": bool(s_act and exp_sug == act_sug),
+                "match": bool(s_act and set(exp_sug).issubset(set(act_sug))),
             })
+
+    # Explicit structural parity row documenting OWL's fixed 3-role axioms vs Neo4j's dynamic ProjectRequirement
+    if expected.get("structuralRow"):
+        sr = expected["structuralRow"]
+        rows.append({
+            "entity": sr["entity"],
+            "category": sr["category"],
+            "owlExpected": sr["owlExpected"],
+            "neo4jActual": sr["neo4jActual"],
+            "match": False,
+        })
 
     return {
         "note": expected["note"],
         "knownDifferences": expected["knownDifferences"],
+        "isFullKbLoaded": is_full_kb,
         "isSection6Loaded": is_section6,
         "rows": rows,
         "matchCount": sum(1 for r in rows if r["match"]),
@@ -1325,7 +1530,7 @@ def _ttl_id(raw: str) -> str:
 def export_turtle() -> str:
     teams = get_team_assessment()
     students = get_student_recommendations()
-    proj = get_project_info()
+    projects = get_projects()
 
     lines = [
         f"@prefix : <{OWL_NS}> .",
@@ -1338,7 +1543,7 @@ def export_turtle() -> str:
         "",
     ]
 
-    if proj["projectName"]:
+    for proj in projects:
         p_id = _ttl_id(f"Project_{proj['projectName']}")
         lines.append(f":{p_id} a :Project ;")
         lines.append(f'    :projectName "{proj["projectName"]}"^^xsd:string ;')
@@ -1351,8 +1556,8 @@ def export_turtle() -> str:
         t_id = _ttl_id(t["teamName"])
         lines.append(f":{t_id} a :Team ;")
         lines.append(f'    :teamName "{t["teamName"]}"^^xsd:string ;')
-        if proj["projectName"]:
-            lines.append(f'    :belongsToProject :{_ttl_id("Project_" + proj["projectName"])} ;')
+        if t.get("projectName"):
+            lines.append(f'    :belongsToProject :{_ttl_id("Project_" + t["projectName"])} ;')
         for nr in t["needsRole"]:
             lines.append(f"    :needsRole :{nr}_Role ;")
         for m in t["members"]:

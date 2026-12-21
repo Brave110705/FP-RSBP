@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
 import { Play, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { api } from "../api";
-import type { RoleDef, StudentRec, TeamAssessment, WhatIfChange, WhatIfResult } from "../types";
+import type {
+  ProjectInfo,
+  RoleDef,
+  StudentRec,
+  TeamAssessment,
+  WhatIfChange,
+  WhatIfResult,
+} from "../types";
 import { StatusBadge } from "../components/Badge";
 import { ExplainExpander } from "../components/ExplainExpander";
 
@@ -9,6 +16,8 @@ interface WhatIfPageProps {
   students: StudentRec[];
   teams: TeamAssessment[];
   roles: RoleDef[];
+  projects: ProjectInfo[];
+  selectedProject: string;
   changes: WhatIfChange[];
   setChanges: (next: WhatIfChange[]) => void;
   autoRunSignal: number;
@@ -18,6 +27,8 @@ export function WhatIfPage({
   students,
   teams,
   roles,
+  projects,
+  selectedProject,
   changes,
   setChanges,
   autoRunSignal,
@@ -25,6 +36,9 @@ export function WhatIfPage({
   const [changeType, setChangeType] = useState<WhatIfChange["type"]>("move_student");
   const [studentID, setStudentID] = useState(students[0]?.studentID || "");
   const [targetTeam, setTargetTeam] = useState(teams[0]?.teamName || "");
+  const [targetProj, setTargetProj] = useState(
+    selectedProject || projects[0]?.projectName || ""
+  );
   const [role, setRole] = useState(roles[0]?.name || "FrontendField");
   const [capacity, setCapacity] = useState(1);
   const [rank1, setRank1] = useState(roles[0]?.name || "FrontendField");
@@ -40,12 +54,17 @@ export function WhatIfPage({
     if (!targetTeam && teams[0]) setTargetTeam(teams[0].teamName);
   }, [students, teams, studentID, targetTeam]);
 
+  useEffect(() => {
+    const next = selectedProject || projects[0]?.projectName || "";
+    if (next) setTargetProj(next);
+  }, [selectedProject, projects]);
+
   const runSimulation = async (toRun: WhatIfChange[]) => {
     if (toRun.length === 0) return;
     setLoading(true);
     setError(null);
     try {
-      const res = await api.simulateWhatIf(toRun);
+      const res = await api.simulateWhatIf(toRun, selectedProject || null);
       setResult(res);
     } catch (ex) {
       setError(ex instanceof Error ? ex.message : "What-If simulation failed");
@@ -82,12 +101,14 @@ export function WhatIfPage({
     } else if (changeType === "add_role" || changeType === "change_capacity") {
       item = {
         type: changeType,
+        projectName: targetProj || null,
         role,
         requiredCapacity: capacity,
       };
     } else {
       item = {
         type: "remove_role",
+        projectName: targetProj || null,
         role,
       };
     }
@@ -104,12 +125,12 @@ export function WhatIfPage({
         .join(", ")}`;
     }
     if (ch.type === "add_role") {
-      return `Add required role ${ch.role} (capacity ${ch.requiredCapacity})`;
+      return `[${ch.projectName || "Project"}] Add ${ch.role} (capacity ${ch.requiredCapacity})`;
     }
     if (ch.type === "remove_role") {
-      return `Remove required role ${ch.role}`;
+      return `[${ch.projectName || "Project"}] Remove ${ch.role}`;
     }
-    return `Change ${ch.role} capacity → ${ch.requiredCapacity}`;
+    return `[${ch.projectName || "Project"}] Change ${ch.role} capacity → ${ch.requiredCapacity}`;
   };
 
   return (
@@ -120,8 +141,8 @@ export function WhatIfPage({
             <h2 className="card-title">Non-Destructive What-If Simulator</h2>
             <p className="card-subtitle">
               Applies staged changes inside an explicit Neo4j transaction, runs the live Cypher
-              assessment queries, and rolls back (<span className="mono">tx.rollback()</span>) so
-              real database state stays untouched.
+              assessment and Query #12 score, and rolls back (<span className="mono">tx.rollback()</span>)
+              so real database state stays untouched.
             </p>
           </div>
         </div>
@@ -162,7 +183,7 @@ export function WhatIfPage({
                   <option value="">Unassign</option>
                   {teams.map((t) => (
                     <option key={t.teamName} value={t.teamName}>
-                      {t.teamName}
+                      {t.teamName} ({t.projectName})
                     </option>
                   ))}
                 </select>
@@ -207,16 +228,28 @@ export function WhatIfPage({
             {(changeType === "add_role" ||
               changeType === "remove_role" ||
               changeType === "change_capacity") && (
-              <div className="field">
-                <label>Role</label>
-                <select value={role} onChange={(e) => setRole(e.target.value)}>
-                  {roles.map((r) => (
-                    <option key={r.name} value={r.name}>
-                      {r.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <>
+                <div className="field">
+                  <label>Target Project</label>
+                  <select value={targetProj} onChange={(e) => setTargetProj(e.target.value)}>
+                    {projects.map((p) => (
+                      <option key={p.projectName} value={p.projectName}>
+                        {p.projectName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label>Role</label>
+                  <select value={role} onChange={(e) => setRole(e.target.value)}>
+                    {roles.map((r) => (
+                      <option key={r.name} value={r.name}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
             )}
 
             {(changeType === "add_role" || changeType === "change_capacity") && (
@@ -318,11 +351,18 @@ export function WhatIfPage({
 
           {result.diff.map((d) => (
             <div key={d.teamName} className="card">
-              <h3 className="card-title">{d.teamName} — Before vs After Diff</h3>
+              <div className="row-wrap" style={{ justifyContent: "space-between" }}>
+                <h3 className="card-title">
+                  {d.teamName} ({d.projectName}) — Before vs After Diff
+                </h3>
+                <span className="mono badge badge-ok">
+                  Score: {d.beforeScore} → {d.afterScore}
+                </span>
+              </div>
               <div className="grid-2" style={{ marginTop: 12 }}>
                 <div>
                   <div className="stat-label" style={{ marginBottom: 6 }}>
-                    Before Simulation
+                    Before Simulation ({d.beforeScore}/100)
                   </div>
                   <div className="row-wrap">
                     {d.beforeClassifications.map((c) => (
@@ -333,12 +373,15 @@ export function WhatIfPage({
                   <div style={{ marginTop: 6, fontSize: 13 }}>
                     <span className="mono">needsRole: {d.beforeNeedsRole.join(", ") || "None"}</span>
                   </div>
-                  <ExplainExpander label="Before explanations" items={d.beforeExplanations} />
+                  <ExplainExpander
+                    label="Before explanations"
+                    items={[d.beforeReasoningTrace, ...d.beforeExplanations].filter(Boolean)}
+                  />
                 </div>
 
                 <div>
                   <div className="stat-label" style={{ marginBottom: 6 }}>
-                    After Simulation (Hypothetical)
+                    After Simulation (Hypothetical: {d.afterScore}/100)
                   </div>
                   <div className="row-wrap">
                     {d.afterClassifications.map((c) => (
@@ -367,7 +410,7 @@ export function WhatIfPage({
                   )}
                   <ExplainExpander
                     label="After explanations"
-                    items={d.afterExplanations}
+                    items={[d.afterReasoningTrace, ...d.afterExplanations].filter(Boolean)}
                     defaultOpen
                   />
                 </div>

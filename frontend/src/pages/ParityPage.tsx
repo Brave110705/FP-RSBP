@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Database, Download, RefreshCw, XCircle } from "lucide-react";
+import { BookOpen, CheckCircle2, Download, RefreshCw, XCircle } from "lucide-react";
 import { api } from "../api";
 import type { ParityResult } from "../types";
 
 interface ParityPageProps {
-  onLoadSection6: () => Promise<void>;
+  onLoadFullKb: () => Promise<void>;
 }
 
-export function ParityPage({ onLoadSection6 }: ParityPageProps) {
+export function ParityPage({ onLoadFullKb }: ParityPageProps) {
   const [data, setData] = useState<ParityResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,8 +35,8 @@ export function ParityPage({ onLoadSection6 }: ParityPageProps) {
           <div>
             <h2 className="card-title">OWL Ontology vs Live Neo4j Parity Check</h2>
             <p className="card-subtitle">
-              Compares <span className="mono">parity/owl_expected.json</span> against live Neo4j
-              reasoning results on the Section 6 dataset.
+              Compares <span className="mono">parity/owl_expected.json</span> (generated from the
+              20-student OWL file) against live Neo4j reasoning results.
             </p>
           </div>
           <div className="row-wrap">
@@ -67,22 +67,22 @@ export function ParityPage({ onLoadSection6 }: ParityPageProps) {
               </ul>
             </div>
 
-            {!data.isSection6Loaded && (
+            {!data.isFullKbLoaded && (
               <div className="banner banner-error" style={{ justifyContent: "space-between" }}>
                 <span>
-                  The current database does not hold the Section 6 dataset, so Neo4j values below
-                  may differ.
+                  Load the 20-student full knowledge base to compare all 20 students and 4 teams
+                  against the updated OWL ontology.
                 </span>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   onClick={async () => {
-                    await onLoadSection6();
+                    await onLoadFullKb();
                     await load();
                   }}
                 >
-                  <Database size={14} />
-                  Load Section 6 &amp; Re-check
+                  <BookOpen size={14} />
+                  Load full KB (20 students) &amp; Re-check
                 </button>
               </div>
             )}
@@ -122,7 +122,7 @@ export function ParityPage({ onLoadSection6 }: ParityPageProps) {
                         ) : (
                           <span className="badge badge-clash">
                             <XCircle size={14} />
-                            Mismatch
+                            {r.category === "Structural Parity Note" ? "Intentional Diff" : "Mismatch"}
                           </span>
                         )}
                       </td>

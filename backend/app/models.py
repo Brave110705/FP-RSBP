@@ -1,4 +1,4 @@
-from typing import Literal, Optional
+from typing import Literal, Optional, Union
 from pydantic import BaseModel, Field
 
 
@@ -9,7 +9,8 @@ class RankPreferenceIn(BaseModel):
 
 class SkillIn(BaseModel):
     name: str = Field(..., min_length=1)
-    proficiencyLevel: str = Field(default="Intermediate", min_length=1)
+    proficiencyLevel: Union[int, str] = Field(default=3)
+    supportsRole: Optional[str] = None
 
 
 class StudentCreate(BaseModel):
@@ -48,7 +49,7 @@ class RoleRequirementIn(BaseModel):
 
 
 class ProjectRequirementsUpdate(BaseModel):
-    projectName: Optional[str] = None
+    projectName: str = Field(..., min_length=1)
     requirements: list[RoleRequirementIn] = Field(..., min_length=1)
 
 
@@ -64,11 +65,13 @@ class WhatIfChange(BaseModel):
     targetTeamName: Optional[str] = None
     assignedRole: Optional[str] = None
     ranks: Optional[list[RankPreferenceIn]] = None
+    projectName: Optional[str] = None
     role: Optional[str] = None
     requiredCapacity: Optional[int] = Field(default=None, ge=1)
 
 
 class WhatIfRequest(BaseModel):
+    projectName: Optional[str] = None
     changes: list[WhatIfChange] = Field(default_factory=list)
 
 
@@ -83,4 +86,5 @@ class AutoGenerateTeamApply(BaseModel):
 
 
 class AutoGenerateApplyRequest(BaseModel):
+    projectName: str = Field(..., min_length=1)
     teams: list[AutoGenerateTeamApply]

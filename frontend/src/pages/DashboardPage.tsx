@@ -1,10 +1,11 @@
-import { Database, FolderPlus, Layers, Users } from "lucide-react";
+import { BookOpen, Database, FolderPlus, Layers, Users } from "lucide-react";
 import type { DashboardData, NavTab } from "../types";
 import { StatusBadge } from "../components/Badge";
 import { ExplainExpander } from "../components/ExplainExpander";
 
 interface DashboardPageProps {
   data: DashboardData | null;
+  onLoadFullKb: () => void;
   onLoadSection6: () => void;
   onLoadExtended: () => void;
   onNavigate: (tab: NavTab) => void;
@@ -12,6 +13,7 @@ interface DashboardPageProps {
 
 export function DashboardPage({
   data,
+  onLoadFullKb,
   onLoadSection6,
   onLoadExtended,
   onNavigate,
@@ -21,13 +23,17 @@ export function DashboardPage({
       <div className="card">
         <h2 className="card-title">Welcome to TeamFit KBSE</h2>
         <p className="card-subtitle" style={{ marginTop: 8, marginBottom: 16 }}>
-          The Neo4j knowledge graph is currently empty. Load a demo dataset to run live semantic
-          team compatibility reasoning, or import your own CSV files under Students / Teams.
+          The Neo4j knowledge graph is currently empty. Load the full 20-student knowledge base
+          (default) or one of the smaller scenarios to run live Cypher reasoning.
         </p>
         <div className="row-wrap">
-          <button type="button" className="btn btn-primary" onClick={onLoadSection6}>
+          <button type="button" className="btn btn-primary" onClick={onLoadFullKb}>
+            <BookOpen size={16} />
+            Load full knowledge base (20 students)
+          </button>
+          <button type="button" className="btn btn-outline-ink" onClick={onLoadSection6}>
             <Database size={16} />
-            Load Section 6 demo dataset
+            Load Section 6 dataset
           </button>
           <button type="button" className="btn btn-outline-ink" onClick={onLoadExtended}>
             <Layers size={16} />
@@ -44,13 +50,18 @@ export function DashboardPage({
     <div className="stack">
       <div className="grid-stats">
         <div className="card">
-          <div className="stat-label">Active Project</div>
+          <div className="stat-label">Project Scope</div>
           <div style={{ fontSize: 18, fontWeight: 700, marginTop: 8 }}>
-            {data.projectName || "Unnamed Project"}
+            {data.selectedProject || `All Projects (${data.projects.length})`}
           </div>
           <div className="card-subtitle mono" style={{ marginTop: 4 }}>
-            Team size: {data.teamSize} members
+            {data.selectedProject ? `Team size: ${data.teamSize} members` : `${data.totalTeams} teams total`}
           </div>
+        </div>
+        <div className="card">
+          <div className="stat-label">Average Team Score</div>
+          <div className="stat-value">{data.averageScore}/100</div>
+          <div className="card-subtitle">Live Query #12 compatibility formula</div>
         </div>
         <div className="card">
           <div className="stat-label">Total Students</div>
@@ -60,14 +71,9 @@ export function DashboardPage({
           </div>
         </div>
         <div className="card">
-          <div className="stat-label">Total Teams</div>
-          <div className="stat-value">{data.totalTeams}</div>
-          <div className="card-subtitle">Assessed live via Neo4j Cypher</div>
-        </div>
-        <div className="card">
           <div className="stat-label">Incompatible Assignments</div>
           <div className="stat-value">{cc.HighlyIncompatibleAssignment ?? 0}</div>
-          <div className="card-subtitle">Assigned role ranked #3 or lower</div>
+          <div className="card-subtitle">Query #10 / OWL Rule 3 (Rank &ge; 3)</div>
         </div>
       </div>
 
@@ -95,7 +101,7 @@ export function DashboardPage({
               ["BalancedTeam", cc.BalancedTeam ?? 0],
               ["TeamWithInterestClash", cc.TeamWithInterestClash ?? 0],
               ["TeamWithMissingRole", cc.TeamWithMissingRole ?? 0],
-              ["Understaffed", cc.Understaffed ?? 0],
+              ["TeamWithUnderfilledRole", cc.TeamWithUnderfilledRole ?? 0],
               ["HighlyIncompatibleAssignment", cc.HighlyIncompatibleAssignment ?? 0],
             ].map(([label, count]) => (
               <div
@@ -120,7 +126,7 @@ export function DashboardPage({
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">Project Role Requirements</h2>
+              <h2 className="card-title">Projects &amp; Role Requirements</h2>
               <p className="card-subtitle">Required primary-interest capacities per team</p>
             </div>
             <button
@@ -132,30 +138,44 @@ export function DashboardPage({
               Edit Requirements
             </button>
           </div>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Role</th>
-                  <th>Label</th>
-                  <th>Required Capacity</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.requirements.map((req) => (
-                  <tr key={req.role}>
-                    <td className="mono">{req.role}</td>
-                    <td>{req.label}</td>
-                    <td className="mono">{req.requiredCapacity}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="stack" style={{ gap: 12 }}>
+            {data.projects
+              .filter((p) => !data.selectedProject || p.projectName === data.selectedProject)
+              .map((proj) => (
+                <div
+                  key={proj.projectName}
+                  style={{
+                    padding: 10,
+                    borderRadius: 8,
+                    border: "1px solid var(--ink-border)",
+                    backgroundColor: "rgba(1, 51, 40, 0.04)",
+                  }}
+                >
+                  <div className="row-wrap" style={{ justifyContent: "space-between", marginBottom: 6 }}>
+                    <strong>{proj.projectName}</strong>
+                    <span className="mono" style={{ fontSize: 12.5 }}>
+                      Size: {proj.teamSize} · {proj.teamCount ?? 0} team(s)
+                    </span>
+                  </div>
+                  <div className="row-wrap" style={{ gap: 6 }}>
+                    {proj.requirements.map((r) => (
+                      <span key={r.role} className="mono badge badge-neutral">
+                        {r.role}: {r.requiredCapacity}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
           </div>
+
           <div className="row-wrap" style={{ marginTop: 16 }}>
-            <button type="button" className="btn btn-primary" onClick={onLoadSection6}>
+            <button type="button" className="btn btn-primary" onClick={onLoadFullKb}>
+              <BookOpen size={15} />
+              Load full knowledge base (20 students)
+            </button>
+            <button type="button" className="btn btn-outline-ink" onClick={onLoadSection6}>
               <Database size={15} />
-              Load Section 6 demo dataset
+              Load Section 6 dataset
             </button>
             <button type="button" className="btn btn-outline-ink" onClick={onLoadExtended}>
               <Layers size={15} />
@@ -168,8 +188,10 @@ export function DashboardPage({
       <div className="card">
         <div className="card-header">
           <div>
-            <h2 className="card-title">Live Team Overview</h2>
-            <p className="card-subtitle">Every classification and explanation comes directly from Neo4j.</p>
+            <h2 className="card-title">Live Team Overview &amp; Compatibility Scores</h2>
+            <p className="card-subtitle">
+              Scores (0–100), classifications, and reasoning traces computed live by Neo4j Cypher.
+            </p>
           </div>
         </div>
         <div className="stack">
@@ -184,23 +206,24 @@ export function DashboardPage({
               }}
             >
               <div className="row-wrap" style={{ justifyContent: "space-between" }}>
-                <strong>
-                  {t.teamName}{" "}
-                  <span className="mono" style={{ fontWeight: 400, fontSize: 13 }}>
-                    ({t.memberCount} members)
+                <div className="row-wrap">
+                  <strong>{t.teamName}</strong>
+                  <span className="mono badge badge-neutral">{t.projectName}</span>
+                  <span className="mono badge badge-ok">
+                    Score: {t.compatibilityScore}/100
                   </span>
-                </strong>
+                </div>
                 <div className="row-wrap">
                   {t.classifications.map((c) => (
                     <StatusBadge key={c} status={c} />
                   ))}
-                  {t.isUnderstaffed && <StatusBadge status="Understaffed" />}
                   {t.hasIncompatibleAssignment && (
                     <StatusBadge status="HighlyIncompatibleAssignment" />
                   )}
                 </div>
               </div>
-              <ExplainExpander label="Explain classifications" items={t.explanations} />
+              <p style={{ margin: "8px 0 0", fontSize: 13.5 }}>{t.reasoningTrace}</p>
+              <ExplainExpander label="Explain detailed classifications" items={t.explanations} />
             </div>
           ))}
         </div>

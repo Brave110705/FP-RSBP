@@ -20,9 +20,10 @@ export interface ProjectRequirement {
 }
 
 export interface ProjectInfo {
-  projectName: string | null;
+  projectName: string;
   requirements: ProjectRequirement[];
   teamSize: number;
+  teamCount?: number;
 }
 
 export interface RoleDistItem {
@@ -32,7 +33,7 @@ export interface RoleDistItem {
   capacity: number;
   students: string[];
   isMissing: boolean;
-  isUnderstaffed: boolean;
+  isUnderfilled: boolean;
   isClash: boolean;
   isMet: boolean;
 }
@@ -46,18 +47,37 @@ export interface TeamMemberInfo {
   highlyIncompatible: boolean;
 }
 
+export interface SkillTieBreaker {
+  team: string;
+  project: string;
+  clashingRole: string;
+  studentID: string;
+  student: string;
+  clashRoleSkillAvg: number;
+  clashRoleSkills: string[];
+  candidateMissingRole: string;
+  prefRankForMissingRole: number | null;
+  missingRoleSkillAvg: number;
+  missingRoleSkills: string[];
+  experiences: string[];
+  tieBreakerRecommendation: string;
+}
+
 export interface TeamAssessment {
   teamName: string;
   projectName: string;
   memberCount: number;
+  compatibilityScore: number;
+  reasoningTrace: string;
   roleDistribution: RoleDistItem[];
   needsRole: string[];
-  understaffedRoles: string[];
+  underfilledRoles: string[];
   classifications: string[];
-  isUnderstaffed: boolean;
+  isUnderfilled: boolean;
   hasIncompatibleAssignment: boolean;
   members: TeamMemberInfo[];
   explanations: string[];
+  tieBreakers?: SkillTieBreaker[];
 }
 
 export interface DashboardData {
@@ -65,9 +85,12 @@ export interface DashboardData {
   totalStudents: number;
   unassignedStudents: number;
   totalTeams: number;
+  selectedProject: string | null;
+  projects: ProjectInfo[];
   projectName: string | null;
   teamSize: number;
   requirements: ProjectRequirement[];
+  averageScore: number;
   classificationCounts: Record<string, number>;
   teams: TeamAssessment[];
 }
@@ -80,7 +103,9 @@ export interface StudentRank {
 
 export interface StudentSkill {
   name: string;
-  proficiencyLevel: string;
+  label?: string;
+  proficiencyLevel: number;
+  supportsRole?: string | null;
 }
 
 export interface ClashAlternative {
@@ -97,6 +122,7 @@ export interface StudentRec {
   studentID: string;
   studentName: string;
   teamName: string | null;
+  projectName?: string | null;
   isUnassigned: boolean;
   primaryRole: string | null;
   alternativeRoles: string[];
@@ -117,12 +143,16 @@ export interface WhatIfChange {
   targetTeamName?: string | null;
   assignedRole?: string | null;
   ranks?: { rank: number; role: string }[];
+  projectName?: string | null;
   role?: string;
   requiredCapacity?: number;
 }
 
 export interface WhatIfTeamDiff {
   teamName: string;
+  projectName: string;
+  beforeScore: number;
+  afterScore: number;
   beforeClassifications: string[];
   afterClassifications: string[];
   addedClassifications: string[];
@@ -131,6 +161,8 @@ export interface WhatIfTeamDiff {
   afterNeedsRole: string[];
   beforeExplanations: string[];
   afterExplanations: string[];
+  beforeReasoningTrace: string;
+  afterReasoningTrace: string;
   afterRoleDistribution: RoleDistItem[];
 }
 
@@ -164,6 +196,7 @@ export interface AutoGenMetrics {
 }
 
 export interface AutoGenPreview {
+  projectName: string;
   teamSize: number;
   unassignedCount: number;
   numTeamsGenerated: number;
@@ -181,6 +214,7 @@ export interface AutoGenPreview {
 
 export interface MixedStateMatch {
   targetTeam: string;
+  projectName: string;
   neededRole: string;
   neededRoleLabel: string;
   currentCount: number;
@@ -196,6 +230,7 @@ export interface MixedStateMatch {
 
 export interface CrossTeamSwap {
   clashingTeam: string;
+  projectName: string;
   moveOutStudentID: string;
   moveOutStudentName: string;
   moveOutPrimaryRole: string;
@@ -203,7 +238,9 @@ export interface CrossTeamSwap {
   moveInStudentID: string;
   moveInStudentName: string;
   fillsRole: string;
-  needStatus: string;
+  t2MissingRoleCount: number;
+  t2ClashRoleCount: number;
+  swapSafety: string;
   explanation: string;
   whatIfChanges: WhatIfChange[];
 }
@@ -245,6 +282,7 @@ export interface ParityRow {
 export interface ParityResult {
   note: string;
   knownDifferences: string[];
+  isFullKbLoaded: boolean;
   isSection6Loaded: boolean;
   rows: ParityRow[];
   matchCount: number;

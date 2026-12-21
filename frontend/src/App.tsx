@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
+  BookOpen,
   Database,
   FlaskConical,
   GitBranch,
@@ -46,11 +47,12 @@ const NAV_ITEMS: { id: NavTab; label: string; icon: typeof LayoutDashboard }[] =
 
 export function App() {
   const [tab, setTab] = useState<NavTab>("dashboard");
+  const [selectedProject, setSelectedProject] = useState<string>("");
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [students, setStudents] = useState<StudentRec[]>([]);
   const [teams, setTeams] = useState<TeamAssessment[]>([]);
   const [roles, setRoles] = useState<RoleDef[]>([]);
-  const [project, setProject] = useState<ProjectInfo | null>(null);
+  const [projects, setProjects] = useState<ProjectInfo[]>([]);
   const [suggestions, setSuggestions] = useState<SuggestionsData | null>(null);
 
   const [loading, setLoading] = useState(true);
@@ -74,30 +76,40 @@ export function App() {
     action: null,
   });
 
-  const refreshAll = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [dash, st, tm, rl, pj, sg] = await Promise.all([
-        api.getDashboard(),
-        api.getStudents(),
-        api.getTeams(),
-        api.getRoles(),
-        api.getProject(),
-        api.getSuggestions(),
-      ]);
-      setDashboard(dash);
-      setStudents(st);
-      setTeams(tm);
-      setRoles(rl);
-      setProject(pj);
-      setSuggestions(sg);
-    } catch (ex) {
-      setError(ex instanceof Error ? ex.message : "Failed to connect to Neo4j backend");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const refreshAll = useCallback(
+    async (projectOverride?: string) => {
+      const proj = projectOverride !== undefined ? projectOverride : selectedProject;
+      setLoading(true);
+      setError(null);
+      try {
+        const projList = await api.getProjects();
+        setProjects(projList);
+        const validProj =
+          proj && projList.some((p) => p.projectName === proj) ? proj : "";
+        if (proj && !validProj) {
+          setSelectedProject("");
+        }
+
+        const [dash, st, tm, rl, sg] = await Promise.all([
+          api.getDashboard(validProj || null),
+          api.getStudents(validProj || null),
+          api.getTeams(validProj || null),
+          api.getRoles(),
+          api.getSuggestions(validProj || null),
+        ]);
+        setDashboard(dash);
+        setStudents(st);
+        setTeams(tm);
+        setRoles(rl);
+        setSuggestions(sg);
+      } catch (ex) {
+        setError(ex instanceof Error ? ex.message : "Failed to connect to Neo4j backend");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [selectedProject]
+  );
 
   useEffect(() => {
     void refreshAll();
@@ -117,7 +129,8 @@ export function App() {
     setError(null);
     try {
       await fn();
-      await refreshAll();
+      setSelectedProject("");
+      await refreshAll("");
     } catch (ex) {
       setError(ex instanceof Error ? ex.message : "Operation failed");
     } finally {
@@ -125,16 +138,34 @@ export function App() {
     }
   };
 
+  const handleLoadFullKb = () => {
+    const exec = async () => {
+      await runWithBusy("Loading full 20-student knowledge base...", async () => {
+        await api.loadFullKb();
+      });
+    };
+    if (dashboard && !dashboard.isEmpty) {
+      askConfirm(
+        "Reset DB & Load Full Knowledge Base (20 Students)?",
+        "This resets Neo4j and loads neo4j/02_seed_data.cypher (20 students, 2 projects, 4 teams, 10 skills, 4 experiences).",
+        "Reset & Load Full KB",
+        exec
+      );
+    } else {
+      void exec();
+    }
+  };
+
   const handleLoadSection6 = () => {
     const exec = async () => {
-      await runWithBusy("Loading Section 6 demo dataset...", async () => {
+      await runWithBusy("Loading Section 6 dataset...", async () => {
         await api.loadSection6();
       });
     };
     if (dashboard && !dashboard.isEmpty) {
       askConfirm(
         "Reset DB & Load Section 6 Dataset?",
-        "This will erase all current nodes in Neo4j and reset to the Section 6 scenario (Andi–Gita, Team Red, Team Blue, KBSE Final Project).",
+        "This resets Neo4j to the decoupled 7-student Section 6 scenario (Andi–Gita, Team Red, Team Blue, KBSE Final Project).",
         "Reset & Load Section 6",
         exec
       );
@@ -152,7 +183,7 @@ export function App() {
     if (dashboard && !dashboard.isEmpty) {
       askConfirm(
         "Reset DB & Load Extended Dataset?",
-        "This will erase all current nodes in Neo4j and load the 14-student, 4-role extended dataset.",
+        "This resets Neo4j and loads the 14-student, 4-role (capacity=2) dataset.",
         "Reset & Load Extended",
         exec
       );
@@ -199,7 +230,9 @@ export function App() {
             <strong>Engine:</strong> Live Neo4j Cypher
           </div>
           <div className="mono" style={{ marginTop: 4 }}>
-            {dashboard ? `${dashboard.totalStudents} students · ${dashboard.totalTeams} teams` : "Connecting..."}
+            {dashboard
+              ? `${dashboard.totalStudents} students · ${dashboard.totalTeams} teams`
+              : "Connecting..."}
           </div>
         </div>
       </aside>
@@ -213,14 +246,38 @@ export function App() {
             </p>
           </div>
           <div className="topbar-actions">
+            {projects.length > 0 && (
+              <select
+                aria-label="Select project scope"
+                value={selectedProject}
+                onChange={(e) => setSelectedProject(e.target.value)}
+                style={{ backgroundColor: "#E3DCD2", color: "#100C0D", fontWeight: 600 }}
+              >
+                <option value="">All Projects ({projects.length})</option>
+                {projects.map((p) => (
+                  <option key={p.projectName} value={p.projectName}>
+                    {p.projectName}
+                  </option>
+                ))}
+              </select>
+            )}
             <button
               type="button"
               className="btn btn-primary btn-sm"
+              onClick={handleLoadFullKb}
+              disabled={Boolean(busyMsg)}
+            >
+              <BookOpen size={14} />
+              Load full KB (20)
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-sand btn-sm"
               onClick={handleLoadSection6}
               disabled={Boolean(busyMsg)}
             >
               <Database size={14} />
-              Load Section 6 demo dataset
+              Section 6 (7)
             </button>
             <button
               type="button"
@@ -229,7 +286,7 @@ export function App() {
               disabled={Boolean(busyMsg)}
             >
               <Layers size={14} />
-              Load extended dataset
+              Extended (14)
             </button>
           </div>
         </header>
@@ -253,6 +310,7 @@ export function App() {
             {tab === "dashboard" && (
               <DashboardPage
                 data={dashboard}
+                onLoadFullKb={handleLoadFullKb}
                 onLoadSection6={handleLoadSection6}
                 onLoadExtended={handleLoadExtended}
                 onNavigate={setTab}
@@ -297,9 +355,10 @@ export function App() {
                 teams={teams}
                 students={students}
                 roles={roles}
-                project={project}
-                onCreateTeam={async (name) => {
-                  await api.createTeam(name);
+                projects={projects}
+                selectedProject={selectedProject}
+                onCreateTeam={async (name, projName) => {
+                  await api.createTeam(name, projName);
                   await refreshAll();
                 }}
                 onDeleteTeam={(name) => {
@@ -322,8 +381,8 @@ export function App() {
                   await api.updateProjectRequirements(payload);
                   await refreshAll();
                 }}
-                onUploadCsv={async (kind, file) => {
-                  const res = await api.uploadCsv(kind, file);
+                onUploadCsv={async (kind, file, projName) => {
+                  const res = await api.uploadCsv(kind, file, projName);
                   await refreshAll();
                   return res;
                 }}
@@ -333,8 +392,9 @@ export function App() {
             {tab === "auto-generate" && (
               <AutoGeneratePage
                 unassignedCount={dashboard?.unassignedStudents ?? 0}
-                teamSize={dashboard?.teamSize ?? 0}
-                onApplied={refreshAll}
+                projects={projects}
+                selectedProject={selectedProject}
+                onApplied={() => refreshAll()}
               />
             )}
 
@@ -343,6 +403,8 @@ export function App() {
                 students={students}
                 teams={teams}
                 roles={roles}
+                projects={projects}
+                selectedProject={selectedProject}
                 changes={whatIfChanges}
                 setChanges={setWhatIfChanges}
                 autoRunSignal={autoRunSignal}
@@ -356,13 +418,19 @@ export function App() {
               />
             )}
 
-            {tab === "graph" && <GraphPage teams={teams} students={students} />}
+            {tab === "graph" && (
+              <GraphPage
+                teams={teams}
+                students={students}
+                selectedProject={selectedProject}
+              />
+            )}
 
             {tab === "parity" && (
               <ParityPage
-                onLoadSection6={async () => {
-                  await runWithBusy("Loading Section 6 dataset...", async () => {
-                    await api.loadSection6();
+                onLoadFullKb={async () => {
+                  await runWithBusy("Loading full 20-student KB...", async () => {
+                    await api.loadFullKb();
                   });
                 }}
               />
@@ -379,7 +447,7 @@ export function App() {
         onCancel={() => setConfirmState((s) => ({ ...s, open: false, action: null }))}
         onConfirm={() => {
           const act = confirmState.action;
-          setConfirmState((s) => ({ ...s, open: false, action: null }));
+          setConfirmState((s) => ({ ...s, open: false, action: null }))
           if (act) void act();
         }}
       />

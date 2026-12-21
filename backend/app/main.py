@@ -24,6 +24,12 @@ SAMPLES_DIR = REPO_ROOT / "samples"
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    # Apply neo4j/01_schema.cypher at startup as required
+    try:
+        services.apply_schema()
+    except Exception:
+        # Neo4j may still be booting when backend starts; dataset loaders also apply schema.
+        pass
     yield
     close_driver()
 
@@ -31,7 +37,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     title="TeamFit KBSE API",
     description="Knowledge-Based Student Team Compatibility Assessment & Role Recommendation System",
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan,
 )
 
@@ -55,8 +61,13 @@ def health():
 
 
 @app.get("/api/dashboard")
-def get_dashboard():
-    return services.get_dashboard()
+def get_dashboard(projectName: Optional[str] = None):
+    return services.get_dashboard(project_name=projectName)
+
+
+@app.post("/api/datasets/full")
+def load_full_kb(projectName: Optional[str] = None):
+    return services.load_full_kb_dataset(project_name=projectName)
 
 
 @app.post("/api/datasets/section6")
@@ -79,9 +90,14 @@ def list_roles():
     return services.get_roles()
 
 
+@app.get("/api/projects")
+def list_projects():
+    return services.get_projects()
+
+
 @app.get("/api/project")
-def get_project():
-    return services.get_project_info()
+def get_project(projectName: Optional[str] = None):
+    return services.get_project_info(project_name=projectName)
 
 
 @app.put("/api/project/requirements")
@@ -90,8 +106,18 @@ def put_project_requirements(payload: ProjectRequirementsUpdate):
 
 
 @app.get("/api/teams/assessment")
-def get_team_assessment():
-    return services.get_team_assessment()
+def get_team_assessment(projectName: Optional[str] = None):
+    return services.get_team_assessment(project_name=projectName)
+
+
+@app.get("/api/incompatible-assignments")
+def get_incompatible_assignments(projectName: Optional[str] = None):
+    return services.get_incompatible_assignments(project_name=projectName)
+
+
+@app.get("/api/tie-breakers")
+def get_tie_breakers(projectName: Optional[str] = None):
+    return services.get_skill_tie_breakers(project_name=projectName)
 
 
 @app.post("/api/teams")
@@ -110,8 +136,8 @@ def assign_student(payload: TeamAssignIn):
 
 
 @app.get("/api/students")
-def list_students():
-    return services.get_student_recommendations()
+def list_students(projectName: Optional[str] = None):
+    return services.get_student_recommendations(project_name=projectName)
 
 
 @app.post("/api/students")
@@ -130,13 +156,15 @@ def remove_student(student_id: str):
 
 
 @app.post("/api/csv/upload/{kind}")
-async def upload_csv(kind: str, file: UploadFile = File(...)):
+async def upload_csv(
+    kind: str, file: UploadFile = File(...), projectName: Optional[str] = None
+):
     raw = await file.read()
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError:
         text = raw.decode("latin-1")
-    return services.import_csv(kind, text)
+    return services.import_csv(kind, text, project_name=projectName)
 
 
 @app.get("/api/csv/samples/{kind}")
@@ -155,12 +183,16 @@ def download_sample_csv(kind: str):
 
 @app.post("/api/whatif/simulate")
 def simulate_what_if(payload: WhatIfRequest):
-    return services.simulate_what_if(payload.changes)
+    return services.simulate_what_if(payload.changes, project_name=payload.projectName)
 
 
 @app.post("/api/auto-generate/preview")
-def preview_auto_generate(include_baseline: bool = True, seed: int = 42):
-    return services.preview_auto_generate(include_baseline=include_baseline, seed=seed)
+def preview_auto_generate(
+    projectName: Optional[str] = None, include_baseline: bool = True, seed: int = 42
+):
+    return services.preview_auto_generate(
+        project_name=projectName, include_baseline=include_baseline, seed=seed
+    )
 
 
 @app.post("/api/auto-generate/apply")
@@ -169,13 +201,19 @@ def apply_auto_generate(payload: AutoGenerateApplyRequest):
 
 
 @app.get("/api/suggestions")
-def get_suggestions():
-    return services.get_suggestions()
+def get_suggestions(projectName: Optional[str] = None):
+    return services.get_suggestions(project_name=projectName)
 
 
 @app.get("/api/graph")
-def get_graph(teamName: Optional[str] = None, studentID: Optional[str] = None):
-    return services.get_graph_data(team_name=teamName, student_id=studentID)
+def get_graph(
+    projectName: Optional[str] = None,
+    teamName: Optional[str] = None,
+    studentID: Optional[str] = None,
+):
+    return services.get_graph_data(
+        project_name=projectName, team_name=teamName, student_id=studentID
+    )
 
 
 @app.get("/api/parity")

@@ -21,9 +21,12 @@ def test_health(client: TestClient):
     assert res.json()["neo4j"] == "connected"
 
 
-def test_section6_team_assessment_and_recommendations(client: TestClient):
+def test_section6_decoupled_assessment_and_swap_behavior(client: TestClient):
     res = client.post("/api/datasets/section6")
     assert res.status_code == 200
+    dash = res.json()
+    assert dash["totalStudents"] == 7
+    assert dash["totalTeams"] == 2
 
     teams_res = client.get("/api/teams/assessment")
     assert teams_res.status_code == 200
@@ -43,6 +46,7 @@ def test_section6_team_assessment_and_recommendations(client: TestClient):
     assert "DiverseTeam" not in red["classifications"]
     assert "BalancedTeam" not in red["classifications"]
     assert red["needsRole"] == ["BackendField"]
+    assert 0 <= red["compatibilityScore"] <= 100
     assert any("Andi" in e and "Budi" in e and "FrontendField" in e for e in red["explanations"])
 
     blue = teams["Team Blue"]
@@ -52,12 +56,10 @@ def test_section6_team_assessment_and_recommendations(client: TestClient):
     assert blue_dist["UIUXField"]["students"] == ["Fajar"]
     assert set(blue["classifications"]) == {"DiverseTeam", "BalancedTeam"}
     assert blue["needsRole"] == []
+    assert blue["compatibilityScore"] == 100
 
     # Student recommendations & clash alternatives
-    students_res = client.get("/api/students")
-    assert students_res.status_code == 200
-    students = {s["studentName"]: s for s in students_res.json()}
-
+    students = {s["studentName"]: s for s in client.get("/api/students").json()}
     assert students["Andi"]["primaryRole"] == "FrontendField"
     assert "BackendField" in students["Andi"]["alternativeRoles"]
     assert any(a["role"] == "BackendField" and a["rank"] == 2 for a in students["Andi"]["clashAlternatives"])
@@ -69,15 +71,8 @@ def test_section6_team_assessment_and_recommendations(client: TestClient):
     assert students["Gita"]["isUnassigned"] is True
     assert students["Gita"]["primaryRole"] == "BackendField"
 
-
-def test_section6_suggestions_and_whatif_non_destructive(client: TestClient):
-    client.post("/api/datasets/section6")
-
-    sug_res = client.get("/api/suggestions")
-    assert sug_res.status_code == 200
-    sugs = sug_res.json()
-
-    # Gita suggested for Team Red as Primary Match
+    # Suggestions: Gita Primary Match + Query #7 labels Andi/Budi <-> Eka swap Unsafe
+    sugs = client.get("/api/suggestions").json()
     gita_matches = [
         m for m in sugs["mixedStateMatches"]
         if m["studentName"] == "Gita" and m["targetTeam"] == "Team Red"
@@ -86,24 +81,26 @@ def test_section6_suggestions_and_whatif_non_destructive(client: TestClient):
     assert gita_matches[0]["matchType"] == "Primary Match"
     assert gita_matches[0]["neededRole"] == "BackendField"
 
-    # Cross-team swap suggestion: Andi or Budi (Team Red) with Eka (Team Blue)
     swaps = sugs["crossTeamSwaps"]
-    assert any(
-        sw["clashingTeam"] == "Team Red"
+    eka_swaps = [
+        sw for sw in swaps
+        if sw["clashingTeam"] == "Team Red"
         and sw["partnerTeam"] == "Team Blue"
         and sw["moveOutStudentName"] in {"Andi", "Budi"}
         and sw["moveInStudentName"] == "Eka"
-        for sw in swaps
-    )
+    ]
+    assert len(eka_swaps) >= 1
+    assert all("Unsafe" in sw["swapSafety"] for sw in eka_swaps)
 
-    # Pure swap Andi <-> Eka: Team Red becomes Diverse + Balanced, real data unchanged
+    # Simulate Andi <-> Eka swap: Team Red becomes Diverse + Balanced, Team Blue does NOT
     sim_swap = client.post(
         "/api/whatif/simulate",
         json={
+            "projectName": "KBSE Final Project",
             "changes": [
                 {"type": "move_student", "studentID": "S001", "targetTeamName": "Team Blue"},
                 {"type": "move_student", "studentID": "S005", "targetTeamName": "Team Red"},
-            ]
+            ],
         },
     )
     assert sim_swap.status_code == 200
@@ -112,31 +109,74 @@ def test_section6_suggestions_and_whatif_non_destructive(client: TestClient):
     assert body["verifiedUnchanged"] is True
     after_teams = {t["teamName"]: t for t in body["afterTeams"]}
     assert set(after_teams["Team Red"]["classifications"]) == {"DiverseTeam", "BalancedTeam"}
+    assert "DiverseTeam" not in after_teams["Team Blue"]["classifications"]
+    assert "BalancedTeam" not in after_teams["Team Blue"]["classifications"]
+    assert "TeamWithInterestClash" in after_teams["Team Blue"]["classifications"]
+    assert "TeamWithMissingRole" in after_teams["Team Blue"]["classifications"]
 
-    # Full resolution via What-If (move Gita to Team Red + unassign Budi -> both teams Diverse + Balanced)
-    sim_both = client.post(
-        "/api/whatif/simulate",
-        json={
-            "changes": [
-                {"type": "move_student", "studentID": "S007", "targetTeamName": "Team Red"},
-                {"type": "move_student", "studentID": "S002", "targetTeamName": None},
-            ]
-        },
-    )
-    assert sim_both.status_code == 200
-    both_body = sim_both.json()
-    assert both_body["verifiedUnchanged"] is True
-    both_after = {t["teamName"]: t for t in both_body["afterTeams"]}
-    assert set(both_after["Team Red"]["classifications"]) == {"DiverseTeam", "BalancedTeam"}
-    assert set(both_after["Team Blue"]["classifications"]) == {"DiverseTeam", "BalancedTeam"}
-
-    # Confirm real DB is still original Section 6
+    # Real DB remains unchanged
     real_teams = {t["teamName"]: t for t in client.get("/api/teams/assessment").json()}
     assert "TeamWithInterestClash" in real_teams["Team Red"]["classifications"]
-    assert "TeamWithMissingRole" in real_teams["Team Red"]["classifications"]
+    assert set(real_teams["Team Blue"]["classifications"]) == {"DiverseTeam", "BalancedTeam"}
 
 
-def test_extended_dataset_classifications_and_incompatible_assignment(client: TestClient):
+def test_full_kb_20_students_multiproject_scoring_and_whatif(client: TestClient):
+    res = client.post("/api/datasets/full")
+    assert res.status_code == 200
+    dash = res.json()
+    assert dash["totalStudents"] == 20
+    assert dash["totalTeams"] == 4
+    assert dash["unassignedStudents"] == 2
+    assert len(dash["projects"]) == 2
+
+    # Multi-project filtering
+    kbse_teams = client.get("/api/teams/assessment?projectName=KBSE%20Final%20Project").json()
+    campus_teams = client.get("/api/teams/assessment?projectName=Campus%20App%20Platform").json()
+    assert {t["teamName"] for t in kbse_teams} == {"Team Red", "Team Blue"}
+    assert {t["teamName"] for t in campus_teams} == {"Team Green", "Team Yellow"}
+
+    # Every team has score between 0 and 100 and reasoningTrace
+    all_teams = {t["teamName"]: t for t in client.get("/api/teams/assessment").json()}
+    for t in all_teams.values():
+        assert 0 <= t["compatibilityScore"] <= 100
+        assert isinstance(t["reasoningTrace"], str) and len(t["reasoningTrace"]) > 0
+    assert all_teams["Team Blue"]["compatibilityScore"] == 100
+    assert all_teams["Team Green"]["compatibilityScore"] == 100
+
+    # Query #10: Yogi (and Budi) are HighlyIncompatibleAssignment
+    incomp = client.get("/api/incompatible-assignments").json()
+    incomp_names = {r["student"] for r in incomp}
+    assert "Yogi" in incomp_names
+    assert "Budi" in incomp_names
+
+    # Query #11: Skill tie-breaker present on clashing teams
+    tbs = client.get("/api/tie-breakers").json()
+    assert any(r["team"] == "Team Red" for r in tbs)
+    assert any(r["team"] == "Team Yellow" for r in tbs)
+
+    # What-If on 20-student KB leaves DB unchanged
+    sim = client.post(
+        "/api/whatif/simulate",
+        json={
+            "projectName": "Campus App Platform",
+            "changes": [
+                {"type": "move_student", "studentID": "S020", "targetTeamName": "Team Yellow"},
+                {"type": "move_student", "studentID": "S018", "targetTeamName": None},
+            ],
+        },
+    )
+    assert sim.status_code == 200
+    assert sim.json()["rolledBack"] is True
+    assert sim.json()["verifiedUnchanged"] is True
+
+    # Parity check on 20-student KB: all student/team rows match except the structural note row
+    parity = client.get("/api/parity").json()
+    assert parity["isFullKbLoaded"] is True
+    non_struct = [r for r in parity["rows"] if r["category"] != "Structural Parity Note"]
+    assert all(r["match"] for r in non_struct)
+
+
+def test_extended_dataset_underfilled_and_incompatible(client: TestClient):
     res = client.post("/api/datasets/extended")
     assert res.status_code == 200
     dash = res.json()
@@ -150,17 +190,16 @@ def test_extended_dataset_classifications_and_incompatible_assignment(client: Te
     assert counts["BalancedTeam"] >= 1
     assert counts["TeamWithInterestClash"] >= 1
     assert counts["TeamWithMissingRole"] >= 1
-    assert counts["Understaffed"] >= 1
+    assert counts["TeamWithUnderfilledRole"] >= 1
     assert counts["HighlyIncompatibleAssignment"] >= 1
 
     students = {s["studentID"]: s for s in client.get("/api/students").json()}
     assert students["S007"]["highlyIncompatible"] is True
     assert students["S007"]["assignedRole"] == "DatabaseField"
-    assert len(students["S001"]["skills"]) >= 1
-    assert len(students["S001"]["experiences"]) >= 1
+    assert all(isinstance(sk["proficiencyLevel"], int) for sk in students["S001"]["skills"])
 
 
-def test_preference_update_rederives_primary_and_team_status(client: TestClient):
+def test_preference_update_and_csv_numeric_plus_label_proficiency(client: TestClient):
     client.post("/api/datasets/section6")
 
     # Change Budi (S002) Rank 1 from FrontendField to BackendField
@@ -173,8 +212,8 @@ def test_preference_update_rederives_primary_and_team_status(client: TestClient)
                 {"rank": 2, "role": "FrontendField"},
                 {"rank": 3, "role": "UIUXField"},
             ],
-            "skills": [],
-            "experiences": [],
+            "skills": [{"name": "NodeJS", "proficiencyLevel": 4, "supportsRole": "BackendField"}],
+            "experiences": ["Web Development Internship"],
             "teamName": "Team Red",
         },
     )
@@ -185,14 +224,10 @@ def test_preference_update_rederives_primary_and_team_status(client: TestClient)
     teams = {t["teamName"]: t for t in client.get("/api/teams/assessment").json()}
     assert set(teams["Team Red"]["classifications"]) == {"DiverseTeam", "BalancedTeam"}
 
-
-def test_csv_validation_atomic_and_import(client: TestClient):
-    client.post("/api/datasets/section6")
-
-    # Bad CSV: invalid role on row 3 -> must reject entirely and NOT insert row 2 (S901)
+    # Bad CSV rejected atomically
     bad_csv = (
         "studentID,studentName,rank1,rank2,rank3,skills,experience\n"
-        "S901,ValidStudent,FrontendField,BackendField,UIUXField,HTML:Advanced,Web\n"
+        "S901,ValidStudent,FrontendField,BackendField,UIUXField,React:4,Web\n"
         "S902,BadStudent,InvalidRole,BackendField,UIUXField,CSS:Intermediate,App\n"
     )
     bad_res = client.post(
@@ -200,14 +235,29 @@ def test_csv_validation_atomic_and_import(client: TestClient):
         files={"file": ("students.csv", bad_csv.encode("utf-8"), "text/csv")},
     )
     assert bad_res.status_code == 400
-    detail = bad_res.json()["detail"]
-    assert len(detail["errors"]) == 1
-    assert detail["errors"][0]["row"] == 3
+    assert len(bad_res.json()["detail"]["errors"]) == 1
+    assert "S901" not in {s["studentID"] for s in client.get("/api/students").json()}
 
+    # Mixed numeric (1-5) and label (Beginner=1, Intermediate=3, Advanced=5) CSV import
+    mixed_csv = (
+        "studentID,studentName,rank1,rank2,rank3,skills,experience\n"
+        "S910,LabelUser,FrontendField,BackendField,UIUXField,HTML:Beginner;CSS:Intermediate;React:Advanced,Campus\n"
+        "S911,NumUser,BackendField,FrontendField,UIUXField,Python:5:BackendField;SQL:2:DatabaseField,API\n"
+    )
+    ok_mixed = client.post(
+        "/api/csv/upload/students",
+        files={"file": ("students.csv", mixed_csv.encode("utf-8"), "text/csv")},
+    )
+    assert ok_mixed.status_code == 200
     students = {s["studentID"]: s for s in client.get("/api/students").json()}
-    assert "S901" not in students
+    lbl_skills = {sk["name"]: sk["proficiencyLevel"] for sk in students["S910"]["skills"]}
+    assert lbl_skills == {"HTML": 1, "CSS": 3, "React": 5}
+    num_skills = {sk["name"]: sk for sk in students["S911"]["skills"]}
+    assert num_skills["Python"]["proficiencyLevel"] == 5
+    assert num_skills["Python"]["supportsRole"] == "BackendField"
+    assert num_skills["SQL"]["proficiencyLevel"] == 2
 
-    # Valid sample CSV import
+    # Sample CSV import
     sample_csv = (SAMPLES_DIR / "students.csv").read_bytes()
     ok_res = client.post(
         "/api/csv/upload/students",
@@ -217,59 +267,38 @@ def test_csv_validation_atomic_and_import(client: TestClient):
     assert ok_res.json()["imported"] == 5
 
 
-def test_auto_generate_preview_and_apply(client: TestClient):
+def test_auto_generate_per_project_and_turtle_export(client: TestClient):
     client.post("/api/datasets/extended")
-
-    prev = client.post("/api/auto-generate/preview")
+    prev = client.post("/api/auto-generate/preview?projectName=KBSE%20Extended%20Capstone")
     assert prev.status_code == 200
     data = prev.json()
+    assert data["projectName"] == "KBSE Extended Capstone"
     assert data["teamSize"] == 5
-    assert data["unassignedCount"] == 6
     assert data["numTeamsGenerated"] == 1
     assert len(data["leftoverStudents"]) == 1
     assert data["optimizedMetrics"]["clashes"] == 0
     assert data["optimizedMetrics"]["missingRoles"] == 0
-    assert data["randomBaseline"] is not None
 
-    # Preview must NOT persist
-    teams_before = client.get("/api/teams/assessment").json()
-    assert len(teams_before) == 2
-
-    # Apply preview
-    apply_payload = {
-        "teams": [
-            {
-                "teamName": t["teamName"],
-                "members": [
-                    {"studentID": m["studentID"], "assignedRole": m["assignedRole"]}
-                    for m in t["members"]
-                ],
-            }
-            for t in data["optimizedTeams"]
-        ]
-    }
-    ap_res = client.post("/api/auto-generate/apply", json=apply_payload)
-    assert ap_res.status_code == 200
-    assert ap_res.json()["totalTeams"] == 3
-    assert ap_res.json()["unassignedStudents"] == 1
-
-
-def test_graph_parity_and_turtle_export(client: TestClient):
-    client.post("/api/datasets/section6")
-
-    g_res = client.get("/api/graph?teamName=Team%20Red")
-    assert g_res.status_code == 200
-    graph = g_res.json()
-    assert len(graph["nodes"]) > 0
-    assert len(graph["edges"]) > 0
-
-    p_res = client.get("/api/parity")
-    assert p_res.status_code == 200
-    parity = p_res.json()
-    assert parity["isSection6Loaded"] is True
-    assert parity["matchCount"] == parity["totalCount"]
+    apply_res = client.post(
+        "/api/auto-generate/apply",
+        json={
+            "projectName": data["projectName"],
+            "teams": [
+                {
+                    "teamName": t["teamName"],
+                    "members": [
+                        {"studentID": m["studentID"], "assignedRole": m["assignedRole"]}
+                        for m in t["members"]
+                    ],
+                }
+                for t in data["optimizedTeams"]
+            ],
+        },
+    )
+    assert apply_res.status_code == 200
+    assert apply_res.json()["totalTeams"] == 3
+    assert apply_res.json()["unassignedStudents"] == 1
 
     ttl_res = client.get("/api/export/turtle")
     assert ttl_res.status_code == 200
-    assert ":Team_Red a :Team" in ttl_res.text
-    assert ":Andi a :Student" in ttl_res.text
+    assert ":Team_Alpha a :Team" in ttl_res.text

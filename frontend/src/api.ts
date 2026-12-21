@@ -36,15 +36,23 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+function withProject(base: string, projectName?: string | null): string {
+  if (!projectName) return base;
+  const sep = base.includes("?") ? "&" : "?";
+  return `${base}${sep}projectName=${encodeURIComponent(projectName)}`;
+}
+
 export const api = {
-  getDashboard: () => request<DashboardData>("/api/dashboard"),
+  getDashboard: (projectName?: string | null) =>
+    request<DashboardData>(withProject("/api/dashboard", projectName)),
+  loadFullKb: () => request<DashboardData>("/api/datasets/full", { method: "POST" }),
   loadSection6: () => request<DashboardData>("/api/datasets/section6", { method: "POST" }),
   loadExtended: () => request<DashboardData>("/api/datasets/extended", { method: "POST" }),
   clearDb: () => request<DashboardData>("/api/datasets/clear", { method: "POST" }),
   getRoles: () => request<RoleDef[]>("/api/roles"),
-  getProject: () => request<ProjectInfo>("/api/project"),
+  getProjects: () => request<ProjectInfo[]>("/api/projects"),
   updateProjectRequirements: (payload: {
-    projectName?: string;
+    projectName: string;
     requirements: { role: string; requiredCapacity: number }[];
   }) =>
     request<ProjectInfo>("/api/project/requirements", {
@@ -52,12 +60,13 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     }),
-  getTeams: () => request<TeamAssessment[]>("/api/teams/assessment"),
-  createTeam: (teamName: string) =>
+  getTeams: (projectName?: string | null) =>
+    request<TeamAssessment[]>(withProject("/api/teams/assessment", projectName)),
+  createTeam: (teamName: string, projectName?: string | null) =>
     request<TeamAssessment>("/api/teams", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ teamName }),
+      body: JSON.stringify({ teamName, projectName: projectName || null }),
     }),
   deleteTeam: (teamName: string) =>
     request<{ deleted: string }>(`/api/teams/${encodeURIComponent(teamName)}`, {
@@ -69,12 +78,13 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ studentID, teamName, assignedRole: assignedRole || null }),
     }),
-  getStudents: () => request<StudentRec[]>("/api/students"),
+  getStudents: (projectName?: string | null) =>
+    request<StudentRec[]>(withProject("/api/students", projectName)),
   createStudent: (payload: {
     studentID: string;
     studentName: string;
     ranks: { rank: number; role: string }[];
-    skills: { name: string; proficiencyLevel: string }[];
+    skills: { name: string; proficiencyLevel: number | string; supportsRole?: string | null }[];
     experiences: string[];
     teamName?: string | null;
     assignedRole?: string | null;
@@ -89,7 +99,7 @@ export const api = {
     payload: {
       studentName: string;
       ranks: { rank: number; role: string }[];
-      skills: { name: string; proficiencyLevel: string }[];
+      skills: { name: string; proficiencyLevel: number | string; supportsRole?: string | null }[];
       experiences: string[];
       teamName?: string | null;
       assignedRole?: string | null;
@@ -104,31 +114,42 @@ export const api = {
     request<{ deleted: string }>(`/api/students/${encodeURIComponent(studentID)}`, {
       method: "DELETE",
     }),
-  uploadCsv: async (kind: "students" | "teams" | "requirements", file: File) => {
+  uploadCsv: async (
+    kind: "students" | "teams" | "requirements",
+    file: File,
+    projectName?: string | null
+  ) => {
     const fd = new FormData();
     fd.append("file", file);
-    return request<{ imported: number; kind: string }>(`/api/csv/upload/${kind}`, {
-      method: "POST",
-      body: fd,
-    });
+    return request<{ imported: number; kind: string }>(
+      withProject(`/api/csv/upload/${kind}`, projectName),
+      { method: "POST", body: fd }
+    );
   },
-  simulateWhatIf: (changes: WhatIfChange[]) =>
+  simulateWhatIf: (changes: WhatIfChange[], projectName?: string | null) =>
     request<WhatIfResult>("/api/whatif/simulate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ changes }),
+      body: JSON.stringify({ projectName: projectName || null, changes }),
     }),
-  previewAutoGenerate: () =>
-    request<AutoGenPreview>("/api/auto-generate/preview", { method: "POST" }),
-  applyAutoGenerate: (teams: { teamName: string; members: { studentID: string; assignedRole: string }[] }[]) =>
+  previewAutoGenerate: (projectName?: string | null) =>
+    request<AutoGenPreview>(withProject("/api/auto-generate/preview", projectName), {
+      method: "POST",
+    }),
+  applyAutoGenerate: (
+    projectName: string,
+    teams: { teamName: string; members: { studentID: string; assignedRole: string }[] }[]
+  ) =>
     request<DashboardData>("/api/auto-generate/apply", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ teams }),
+      body: JSON.stringify({ projectName, teams }),
     }),
-  getSuggestions: () => request<SuggestionsData>("/api/suggestions"),
-  getGraph: (filters?: { teamName?: string; studentID?: string }) => {
+  getSuggestions: (projectName?: string | null) =>
+    request<SuggestionsData>(withProject("/api/suggestions", projectName)),
+  getGraph: (filters?: { projectName?: string; teamName?: string; studentID?: string }) => {
     const params = new URLSearchParams();
+    if (filters?.projectName) params.set("projectName", filters.projectName);
     if (filters?.teamName) params.set("teamName", filters.teamName);
     if (filters?.studentID) params.set("studentID", filters.studentID);
     const qs = params.toString();

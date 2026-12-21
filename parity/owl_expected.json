@@ -1,14 +1,21 @@
 {
-  "note": "Expected OWL 2 + SWRL inferences from ontology/team_compatibility.owl and RSBP FP.pdf Section 6.3/6.4 — verify in Protégé with Pellet.",
+  "note": "Expected OWL 2 + SWRL inferences from ontology/team_compatibility.owl (20 students, 4 teams, 2 projects) and RSBP FP.pdf Section 6.3/6.4 — verify in Protégé with Pellet.",
   "knownDifferences": [
-    "The OWL ontology (team_compatibility.owl) hardcodes the 3-role project axioms (FrontendField, BackendField, UIUXField with fixed capacities = 1) on Team class definitions, whereas Neo4j reads configurable Project REQUIRES_ROLE {requiredCapacity} relationships dynamically.",
-    "The OWL ontology hand-asserts needsRole(Team_Red, BackendField_Role) so SWRL Rule 4 can fire under the Open World Assumption, whereas Neo4j dynamically derives NEEDS_ROLE from REQUIRES_ROLE minus Rank-1 team member counts.",
-    "Neo4j also provides an extra Understaffed tag (0 < N < C) for capacities > 1, which is not an OWL class in team_compatibility.owl."
+    "In team_compatibility.owl, DiverseTeam, BalancedTeam, and TeamWithMissingRole class axioms remain hardcoded to the 3-role project (FrontendField, BackendField, UIUXField), whereas TeamWithInterestClash checks all 6 roles and Neo4j evaluates each team dynamically against its project's REQUIRES_ROLE {requiredCapacity} edges.",
+    "team_compatibility.owl hand-asserts needsRole on Team_Red (BackendField_Role) and Team_Yellow (UIUXField_Role, ProjectManagementField_Role) so SWRL Rule 4 can fire under OWA, whereas Neo4j derives NEEDS_ROLE dynamically from REQUIRES_ROLE minus Rank-1 counts.",
+    "Neo4j also defines TeamWithUnderfilledRole (0 < N < C) for capacities > 1 and a 0-100 compatibility score (Query #12), which are not OWL classes in team_compatibility.owl."
   ],
+  "structuralRow": {
+    "entity": "OWL Class Axioms Scope (DiverseTeam / BalancedTeam / TeamWithMissingRole)",
+    "category": "Structural Parity Note",
+    "owlExpected": "Hardcoded to 3 roles (FrontendField, BackendField, UIUXField); TeamWithInterestClash checks 6 roles",
+    "neo4jActual": "Dynamic per-project REQUIRES_ROLE {requiredCapacity} (3 roles for KBSE Final Project, 6 roles for Campus App Platform)"
+  },
   "teams": [
     {
       "owlTeamName": "Team_Red",
       "neo4jTeamName": "Team Red",
+      "projectName": "KBSE Final Project",
       "expectedClassifications": [
         "TeamWithInterestClash",
         "TeamWithMissingRole"
@@ -20,50 +27,182 @@
     {
       "owlTeamName": "Team_Blue",
       "neo4jTeamName": "Team Blue",
+      "projectName": "KBSE Final Project",
       "expectedClassifications": [
         "DiverseTeam",
         "BalancedTeam"
       ],
       "expectedNeedsRole": []
+    },
+    {
+      "owlTeamName": "Team_Green",
+      "neo4jTeamName": "Team Green",
+      "projectName": "Campus App Platform",
+      "expectedClassifications": [
+        "DiverseTeam",
+        "BalancedTeam"
+      ],
+      "expectedNeedsRole": []
+    },
+    {
+      "owlTeamName": "Team_Yellow",
+      "neo4jTeamName": "Team Yellow",
+      "projectName": "Campus App Platform",
+      "expectedClassifications": [
+        "TeamWithInterestClash",
+        "TeamWithMissingRole"
+      ],
+      "expectedNeedsRole": [
+        "ProjectManagementField",
+        "UIUXField"
+      ]
     }
   ],
   "students": [
     {
+      "studentID": "S001",
       "studentName": "Andi",
       "expectedPrimaryRole": "FrontendField",
-      "expectedAlternativeRole": "BackendField"
+      "expectedAlternativeRole": "BackendField",
+      "expectedIncompatible": false
     },
     {
+      "studentID": "S002",
       "studentName": "Budi",
       "expectedPrimaryRole": "FrontendField",
-      "expectedAlternativeRole": "UIUXField"
+      "expectedAlternativeRole": "UIUXField",
+      "expectedIncompatible": true
     },
     {
+      "studentID": "S003",
       "studentName": "Citra",
       "expectedPrimaryRole": "UIUXField",
-      "expectedAlternativeRole": "FrontendField"
+      "expectedAlternativeRole": "FrontendField",
+      "expectedIncompatible": false
     },
     {
+      "studentID": "S004",
       "studentName": "Deni",
       "expectedPrimaryRole": "FrontendField",
-      "expectedAlternativeRole": "BackendField"
+      "expectedAlternativeRole": "BackendField",
+      "expectedIncompatible": false
     },
     {
+      "studentID": "S005",
       "studentName": "Eka",
       "expectedPrimaryRole": "BackendField",
-      "expectedAlternativeRole": "UIUXField"
+      "expectedAlternativeRole": "UIUXField",
+      "expectedIncompatible": false
     },
     {
+      "studentID": "S006",
       "studentName": "Fajar",
       "expectedPrimaryRole": "UIUXField",
-      "expectedAlternativeRole": "FrontendField"
+      "expectedAlternativeRole": "FrontendField",
+      "expectedIncompatible": false
     },
     {
+      "studentID": "S007",
       "studentName": "Gita",
       "expectedPrimaryRole": "BackendField",
       "expectedAlternativeRole": "UIUXField",
+      "expectedIncompatible": false,
       "expectedSuggestedForTeam": [
         "Team Red"
+      ]
+    },
+    {
+      "studentID": "S008",
+      "studentName": "Raka",
+      "expectedPrimaryRole": "FrontendField",
+      "expectedAlternativeRole": "UIUXField",
+      "expectedIncompatible": false
+    },
+    {
+      "studentID": "S009",
+      "studentName": "Nabila",
+      "expectedPrimaryRole": "BackendField",
+      "expectedAlternativeRole": "DatabaseField",
+      "expectedIncompatible": false
+    },
+    {
+      "studentID": "S010",
+      "studentName": "Bagas",
+      "expectedPrimaryRole": "UIUXField",
+      "expectedAlternativeRole": "FrontendField",
+      "expectedIncompatible": false
+    },
+    {
+      "studentID": "S011",
+      "studentName": "Tiara",
+      "expectedPrimaryRole": "DatabaseField",
+      "expectedAlternativeRole": "BackendField",
+      "expectedIncompatible": false
+    },
+    {
+      "studentID": "S012",
+      "studentName": "Dimas",
+      "expectedPrimaryRole": "ProjectManagementField",
+      "expectedAlternativeRole": "QualityAssuranceField",
+      "expectedIncompatible": false
+    },
+    {
+      "studentID": "S013",
+      "studentName": "Salsabila",
+      "expectedPrimaryRole": "QualityAssuranceField",
+      "expectedAlternativeRole": "ProjectManagementField",
+      "expectedIncompatible": false
+    },
+    {
+      "studentID": "S014",
+      "studentName": "Iqbal",
+      "expectedPrimaryRole": "FrontendField",
+      "expectedAlternativeRole": "BackendField",
+      "expectedIncompatible": false
+    },
+    {
+      "studentID": "S015",
+      "studentName": "Nadia",
+      "expectedPrimaryRole": "BackendField",
+      "expectedAlternativeRole": "UIUXField",
+      "expectedIncompatible": false
+    },
+    {
+      "studentID": "S016",
+      "studentName": "Farhan",
+      "expectedPrimaryRole": "DatabaseField",
+      "expectedAlternativeRole": "BackendField",
+      "expectedIncompatible": false
+    },
+    {
+      "studentID": "S017",
+      "studentName": "Kezia",
+      "expectedPrimaryRole": "DatabaseField",
+      "expectedAlternativeRole": "UIUXField",
+      "expectedIncompatible": false
+    },
+    {
+      "studentID": "S018",
+      "studentName": "Yogi",
+      "expectedPrimaryRole": "QualityAssuranceField",
+      "expectedAlternativeRole": "FrontendField",
+      "expectedIncompatible": true
+    },
+    {
+      "studentID": "S019",
+      "studentName": "Melati",
+      "expectedPrimaryRole": "QualityAssuranceField",
+      "expectedAlternativeRole": "UIUXField",
+      "expectedIncompatible": false
+    },
+    {
+      "studentID": "S020",
+      "studentName": "Rafi",
+      "expectedPrimaryRole": "ProjectManagementField",
+      "expectedAlternativeRole": "QualityAssuranceField",
+      "expectedIncompatible": false,
+      "expectedSuggestedForTeam": [
+        "Team Yellow"
       ]
     }
   ]

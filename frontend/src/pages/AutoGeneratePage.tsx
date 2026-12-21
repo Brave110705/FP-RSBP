@@ -1,33 +1,46 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Sparkles } from "lucide-react";
 import { api } from "../api";
-import type { AutoGenPreview } from "../types";
+import type { AutoGenPreview, ProjectInfo } from "../types";
 import { StatusBadge } from "../components/Badge";
 import { ExplainExpander } from "../components/ExplainExpander";
 
 interface AutoGeneratePageProps {
   unassignedCount: number;
-  teamSize: number;
+  projects: ProjectInfo[];
+  selectedProject: string;
   onApplied: () => Promise<void>;
 }
 
 export function AutoGeneratePage({
   unassignedCount,
-  teamSize,
+  projects,
+  selectedProject,
   onApplied,
 }: AutoGeneratePageProps) {
+  const [targetProject, setTargetProject] = useState(
+    selectedProject || projects[0]?.projectName || ""
+  );
   const [preview, setPreview] = useState<AutoGenPreview | null>(null);
   const [loading, setLoading] = useState(false);
   const [applying, setApplying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [appliedMsg, setAppliedMsg] = useState<string | null>(null);
 
+  useEffect(() => {
+    const next = selectedProject || projects[0]?.projectName || "";
+    if (next) setTargetProject(next);
+  }, [selectedProject, projects]);
+
+  const activeProjObj = projects.find((p) => p.projectName === targetProject) || projects[0];
+  const teamSize = activeProjObj?.teamSize ?? 0;
+
   const runPreview = async () => {
     setLoading(true);
     setError(null);
     setAppliedMsg(null);
     try {
-      const data = await api.previewAutoGenerate();
+      const data = await api.previewAutoGenerate(targetProject || null);
       setPreview(data);
     } catch (ex) {
       setError(ex instanceof Error ? ex.message : "Failed to preview auto-generation");
@@ -42,6 +55,7 @@ export function AutoGeneratePage({
     setError(null);
     try {
       await api.applyAutoGenerate(
+        preview.projectName,
         preview.optimizedTeams.map((t) => ({
           teamName: t.teamName,
           members: t.members.map((m) => ({
@@ -51,7 +65,7 @@ export function AutoGeneratePage({
         }))
       );
       setAppliedMsg(
-        `Applied ${preview.optimizedTeams.length} generated team(s) to Neo4j.`
+        `Applied ${preview.optimizedTeams.length} generated team(s) to ${preview.projectName}.`
       );
       setPreview(null);
       await onApplied();
@@ -69,18 +83,30 @@ export function AutoGeneratePage({
           <div>
             <h2 className="card-title">Auto Team Formation (Optimization vs Random Baseline)</h2>
             <p className="card-subtitle">
-              Expands project role capacities into slots and solves minimum-total-rank assignment
-              with <span className="mono">scipy.optimize.linear_sum_assignment</span>, then
-              evaluates both optimized and random teams via Neo4j Cypher inside a rolled-back
-              transaction.
+              Expands the selected project&apos;s role capacities into slots and solves
+              minimum-total-rank assignment with <span className="mono">scipy.optimize.linear_sum_assignment</span>,
+              then evaluates both optimized and random teams via Neo4j Cypher.
             </p>
           </div>
           <div className="row-wrap">
+            <select
+              value={targetProject}
+              onChange={(e) => {
+                setTargetProject(e.target.value);
+                setPreview(null);
+              }}
+            >
+              {projects.map((p) => (
+                <option key={p.projectName} value={p.projectName}>
+                  {p.projectName} (size {p.teamSize})
+                </option>
+              ))}
+            </select>
             <button
               type="button"
               className="btn btn-primary"
               onClick={runPreview}
-              disabled={loading}
+              disabled={loading || !targetProject}
             >
               <Sparkles size={15} />
               {loading ? "Computing Preview..." : "Generate Preview + Baseline"}
@@ -99,6 +125,9 @@ export function AutoGeneratePage({
           </div>
         </div>
         <div className="row-wrap" style={{ fontSize: 13.5 }}>
+          <span>
+            Target project: <strong>{targetProject || "None"}</strong>
+          </span>
           <span>
             Unassigned pool: <strong className="mono">{unassignedCount}</strong>
           </span>
@@ -174,6 +203,11 @@ export function AutoGeneratePage({
                   <div className="card-header">
                     <div className="row-wrap">
                       <h3 className="card-title">{team.teamName} (Preview)</h3>
+                      {assessment && (
+                        <span className="mono badge badge-ok">
+                          Score: {assessment.compatibilityScore}/100
+                        </span>
+                      )}
                       {assessment?.classifications.map((c) => (
                         <StatusBadge key={c} status={c} />
                       ))}
@@ -208,7 +242,7 @@ export function AutoGeneratePage({
                   {assessment && (
                     <ExplainExpander
                       label="Explain Neo4j team assessment"
-                      items={assessment.explanations}
+                      items={[assessment.reasoningTrace, ...assessment.explanations]}
                     />
                   )}
                 </div>

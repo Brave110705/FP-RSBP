@@ -36,7 +36,7 @@ def get_session() -> Generator[Session, None, None]:
 def run_statements(tx: ManagedTransaction | Session, cypher_text: str) -> None:
     """Split a Cypher script on semicolons (ignoring // comments) and execute each statement."""
     cleaned_lines: list[str] = []
-    for line in cypher_text.splitlines():
+    for line in cypher_text.lstrip("\ufeff").splitlines():
         stripped = line.strip()
         if stripped.startswith("//"):
             continue

@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Play, UserCheck } from "lucide-react";
+import { ArrowLeftRight, CheckCircle2, Play, ShieldAlert, UserCheck } from "lucide-react";
 import type { SuggestionsData, WhatIfChange } from "../types";
 import { ExplainExpander } from "../components/ExplainExpander";
 
@@ -19,8 +19,8 @@ export function SuggestionsPage({ suggestions, onSimulate }: SuggestionsPageProp
               Mixed-State Team Completion ({suggestions.mixedStateMatches.length})
             </h2>
             <p className="card-subtitle">
-              Unassigned students matching a team&apos;s missing or understaffed roles (Rank 1 =
-              Primary Match, Rank 2 = Alternative Match).
+              Unassigned students matching a team&apos;s missing or underfilled roles (Query #6:
+              Rank 1 = Primary Match, Rank 2 = Alternative Match).
             </p>
           </div>
         </div>
@@ -51,6 +51,7 @@ export function SuggestionsPage({ suggestions, onSimulate }: SuggestionsPageProp
                       {m.studentName} (<span className="mono">{m.studentID}</span>) →{" "}
                       {m.targetTeam}
                     </strong>
+                    <span className="mono badge badge-neutral">{m.projectName}</span>
                     <span className="mono badge badge-neutral">
                       Fills {m.neededRole} ({m.needStatus}: {m.currentCount}/{m.requiredCapacity})
                     </span>
@@ -75,11 +76,12 @@ export function SuggestionsPage({ suggestions, onSimulate }: SuggestionsPageProp
         <div className="card-header">
           <div>
             <h2 className="card-title">
-              Cross-Team Swap Suggestions ({suggestions.crossTeamSwaps.length})
+              Cross-Team Swap Suggestions with Safety Check ({suggestions.crossTeamSwaps.length})
             </h2>
             <p className="card-subtitle">
-              Detects clashing members in a team missing a required role who can swap with a
-              partner team member holding that role.
+              Query #7: Evaluates partner team capacities to flag{" "}
+              <strong>Safe / Mutually Beneficial</strong> vs{" "}
+              <strong>Unsafe (Breaks Partner Team Balance)</strong> swaps.
             </p>
           </div>
         </div>
@@ -88,41 +90,46 @@ export function SuggestionsPage({ suggestions, onSimulate }: SuggestionsPageProp
           <p className="card-subtitle">No cross-team swaps needed or available.</p>
         ) : (
           <div className="stack">
-            {suggestions.crossTeamSwaps.map((sw, idx) => (
-              <div
-                key={`${sw.clashingTeam}-${sw.moveOutStudentID}-${sw.moveInStudentID}-${idx}`}
-                style={{
-                  padding: 14,
-                  borderRadius: 8,
-                  border: "1px solid var(--ink-border)",
-                  backgroundColor: "rgba(1, 51, 40, 0.04)",
-                }}
-              >
-                <div className="row-wrap" style={{ justifyContent: "space-between" }}>
-                  <div className="row-wrap">
-                    <span className="badge badge-clash">
-                      <ArrowLeftRight size={14} />
-                      Cross-Team Swap
-                    </span>
-                    <span>
-                      <strong>{sw.moveOutStudentName}</strong> ({sw.clashingTeam},{" "}
-                      <span className="mono">{sw.moveOutPrimaryRole}</span>) ⇄{" "}
-                      <strong>{sw.moveInStudentName}</strong> ({sw.partnerTeam},{" "}
-                      <span className="mono">{sw.fillsRole}</span>)
-                    </span>
+            {suggestions.crossTeamSwaps.map((sw, idx) => {
+              const isSafe = sw.swapSafety.startsWith("Safe");
+              return (
+                <div
+                  key={`${sw.clashingTeam}-${sw.moveOutStudentID}-${sw.moveInStudentID}-${idx}`}
+                  style={{
+                    padding: 14,
+                    borderRadius: 8,
+                    border: "1px solid var(--ink-border)",
+                    backgroundColor: "rgba(1, 51, 40, 0.04)",
+                  }}
+                >
+                  <div className="row-wrap" style={{ justifyContent: "space-between" }}>
+                    <div className="row-wrap">
+                      <span className={isSafe ? "badge badge-ok" : "badge badge-clash"}>
+                        {isSafe ? <CheckCircle2 size={14} /> : <ShieldAlert size={14} />}
+                        {sw.swapSafety}
+                      </span>
+                      <span className="mono badge badge-neutral">{sw.projectName}</span>
+                      <span>
+                        <ArrowLeftRight size={14} style={{ verticalAlign: "middle", marginRight: 6 }} />
+                        <strong>{sw.moveOutStudentName}</strong> ({sw.clashingTeam},{" "}
+                        <span className="mono">{sw.moveOutPrimaryRole}</span>) ⇄{" "}
+                        <strong>{sw.moveInStudentName}</strong> ({sw.partnerTeam},{" "}
+                        <span className="mono">{sw.fillsRole}</span>)
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => onSimulate(sw.whatIfChanges)}
+                    >
+                      <Play size={13} />
+                      Simulate this
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => onSimulate(sw.whatIfChanges)}
-                  >
-                    <Play size={13} />
-                    Simulate this
-                  </button>
+                  <ExplainExpander label="Explain swap" items={[sw.explanation]} />
                 </div>
-                <ExplainExpander label="Explain swap" items={[sw.explanation]} />
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

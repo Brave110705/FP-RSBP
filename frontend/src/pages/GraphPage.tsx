@@ -7,9 +7,10 @@ import type { GraphData, GraphNode, StudentRec, TeamAssessment } from "../types"
 interface GraphPageProps {
   teams: TeamAssessment[];
   students: StudentRec[];
+  selectedProject: string;
 }
 
-export function GraphPage({ teams, students }: GraphPageProps) {
+export function GraphPage({ teams, students, selectedProject }: GraphPageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const cyRef = useRef<cytoscape.Core | null>(null);
 
@@ -20,12 +21,13 @@ export function GraphPage({ teams, students }: GraphPageProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadGraph = async (tFilter: string, sFilter: string) => {
+  const loadGraph = async (pFilter: string, tFilter: string, sFilter: string) => {
     setLoading(true);
     setError(null);
     setSelectedNode(null);
     try {
       const data = await api.getGraph({
+        projectName: !tFilter && !sFilter ? pFilter || undefined : undefined,
         teamName: tFilter || undefined,
         studentID: sFilter || undefined,
       });
@@ -38,8 +40,8 @@ export function GraphPage({ teams, students }: GraphPageProps) {
   };
 
   useEffect(() => {
-    void loadGraph(teamFilter, studentFilter);
-  }, [teamFilter, studentFilter]);
+    void loadGraph(selectedProject, teamFilter, studentFilter);
+  }, [selectedProject, teamFilter, studentFilter]);
 
   useEffect(() => {
     if (!containerRef.current || !graphData) return;
@@ -204,7 +206,7 @@ export function GraphPage({ teams, students }: GraphPageProps) {
           <div>
             <h2 className="card-title">Live Neo4j Knowledge Graph Explorer</h2>
             <p className="card-subtitle">
-              Click any node to inspect its live Neo4j properties. Filter by Team or Student.
+              Click any node to inspect its live Neo4j properties. Filter by Project, Team, or Student.
             </p>
           </div>
           <div className="row-wrap">
@@ -215,7 +217,9 @@ export function GraphPage({ teams, students }: GraphPageProps) {
                 setStudentFilter("");
               }}
             >
-              <option value="">All Teams</option>
+              <option value="">
+                {selectedProject ? `Project: ${selectedProject}` : "All Teams"}
+              </option>
               {teams.map((t) => (
                 <option key={t.teamName} value={t.teamName}>
                   Team: {t.teamName}
@@ -239,7 +243,7 @@ export function GraphPage({ teams, students }: GraphPageProps) {
             <button
               type="button"
               className="btn btn-outline-ink btn-sm"
-              onClick={() => void loadGraph(teamFilter, studentFilter)}
+              onClick={() => void loadGraph(selectedProject, teamFilter, studentFilter)}
               disabled={loading}
             >
               <RefreshCw size={13} />
