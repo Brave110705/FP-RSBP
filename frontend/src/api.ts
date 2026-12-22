@@ -15,18 +15,19 @@ import type {
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, options);
   if (!res.ok) {
-    let errBody: unknown = null;
+    const rawText = await res.text();
+    let errBody: unknown = rawText;
     try {
-      errBody = await res.json();
+      errBody = JSON.parse(rawText);
     } catch {
-      errBody = await res.text();
+      // Keep rawText when response body is not JSON
     }
     const err = new Error(
       typeof errBody === "object" && errBody !== null && "detail" in errBody
         ? typeof (errBody as { detail: unknown }).detail === "string"
           ? (errBody as { detail: string }).detail
           : JSON.stringify((errBody as { detail: unknown }).detail)
-        : `HTTP ${res.status}`
+        : rawText.trim() || `HTTP ${res.status}`
     ) as Error & { detail?: unknown };
     if (typeof errBody === "object" && errBody !== null && "detail" in errBody) {
       err.detail = (errBody as { detail: unknown }).detail;
