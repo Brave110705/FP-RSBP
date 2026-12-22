@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Download,
   Eye,
+  FolderPlus,
   Plus,
   Save,
   Search,
@@ -11,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import type {
+  ProjectCreatePayload,
   ProjectInfo,
   RoleDef,
   StudentRec,
@@ -33,7 +35,10 @@ interface TeamsPageProps {
   roles: RoleDef[];
   projects: ProjectInfo[];
   selectedProject: string;
+  isLive?: boolean;
   technicalRules?: TechnicalRulesMap;
+  onCreateProject: (payload: ProjectCreatePayload) => Promise<ProjectInfo>;
+  onDeleteProject: (projectName: string, teamCount: number) => void;
   onCreateTeam: (teamName: string, projectName?: string | null) => Promise<void>;
   onDeleteTeam: (teamName: string) => void;
   onAssignStudent: (
@@ -66,7 +71,10 @@ export function TeamsPage({
   roles,
   projects,
   selectedProject,
+  isLive = true,
   technicalRules,
+  onCreateProject,
+  onDeleteProject,
   onCreateTeam,
   onDeleteTeam,
   onAssignStudent,
@@ -94,9 +102,16 @@ export function TeamsPage({
   const [editProjName, setEditProjName] = useState(
     activeProjObj?.projectName || "KBSE Final Project"
   );
+  const pendingSelectProjRef = useRef<string | null>(null);
   const [reqMap, setReqMap] = useState<Record<string, number>>({});
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+
+  const [newProjModalOpen, setNewProjModalOpen] = useState(false);
+  const [newProjName, setNewProjName] = useState("");
+  const [newProjReqMap, setNewProjReqMap] = useState<Record<string, number>>({});
+  const [newProjErr, setNewProjErr] = useState<string | null>(null);
+  const [creatingProj, setCreatingProj] = useState(false);
 
   const [teamsCsv, setTeamsCsv] = useState<File | null>(null);
   const [reqsCsv, setReqsCsv] = useState<File | null>(null);
@@ -104,10 +119,30 @@ export function TeamsPage({
   const [csvErrs, setCsvErrs] = useState<CsvErr[]>([]);
 
   useEffect(() => {
-    const targetName = selectedProject || projects[0]?.projectName || "";
-    if (targetName) {
-      setNewTeamProj(targetName);
-      setEditProjName(targetName);
+    if (pendingSelectProjRef.current) {
+      const match = projects.find((p) => p.projectName === pendingSelectProjRef.current);
+      if (match) {
+        setEditProjName(match.projectName);
+        setNewTeamProj(match.projectName);
+        pendingSelectProjRef.current = null;
+        return;
+      }
+    }
+    if (selectedProject && projects.some((p) => p.projectName === selectedProject)) {
+      setNewTeamProj(selectedProject);
+      setEditProjName(selectedProject);
+      return;
+    }
+    if (projects.length > 0) {
+      setEditProjName((prev) =>
+        projects.some((p) => p.projectName === prev) ? prev : projects[0].projectName
+      );
+      setNewTeamProj((prev) =>
+        projects.some((p) => p.projectName === prev) ? prev : projects[0].projectName
+      );
+    } else {
+      setEditProjName("");
+      setNewTeamProj("");
     }
   }, [selectedProject, projects]);
 
@@ -170,6 +205,58 @@ export function TeamsPage({
       setErr(ex instanceof Error ? ex.message : "Assignment failed");
     }
   };
+
+  const openNewProjectModal = () => {
+    setNewProjName("");
+    setNewProjErr(null);
+    const defaults: Record<string, number> = {};
+    const defaultRoles = new Set(["FrontendField", "BackendField", "UIUXField"]);
+    for (const r of roles) {
+      defaults[r.name] = defaultRoles.has(r.name) ? 1 : 0;
+    }
+    setNewProjReqMap(defaults);
+    setNewProjModalOpen(true);
+  };
+
+  const handleCreateProjectSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNewProjErr(null);
+    const trimmed = newProjName.trim();
+    if (!trimmed) {
+      setNewProjErr("Project name is required.");
+      return;
+    }
+    if (projects.some((p) => p.projectName.trim().toLowerCase() === trimmed.toLowerCase())) {
+      setNewProjErr(`Project "${trimmed}" already exists.`);
+      return;
+    }
+    const list = Object.entries(newProjReqMap)
+      .filter(([, cap]) => cap > 0)
+      .map(([role, requiredCapacity]) => ({ role, requiredCapacity }));
+    if (list.length === 0) {
+      setNewProjErr("Select at least one required role with capacity >= 1.");
+      return;
+    }
+    setCreatingProj(true);
+    try {
+      pendingSelectProjRef.current = trimmed;
+      const created = await onCreateProject({ projectName: trimmed, requirements: list });
+      setEditProjName(created.projectName);
+      setNewTeamProj(created.projectName);
+      setNewProjModalOpen(false);
+      setErr(null);
+      setMsg(`Created project "${created.projectName}" (${created.requirements.length} required roles).`);
+    } catch (ex) {
+      pendingSelectProjRef.current = null;
+      setNewProjErr(ex instanceof Error ? ex.message : "Failed to create project");
+    } finally {
+      setCreatingProj(false);
+    }
+  };
+
+  const selectedEditProject = projects.find((p) => p.projectName === editProjName);
+  const selectedEditTeamCount = selectedEditProject?.teamCount ?? teams.filter((t) => t.projectName === editProjName).length;
+  const fallbackReadOnlyTip = "Read-only Fallback Snapshot mode — connect to Live Neo4j to modify projects";
 
   const handleSaveReqs = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -472,17 +559,59 @@ export function TeamsPage({
       {subTab === "requirements" && (
         <div className="grid-2">
           <div className="card">
-            <h2 className="card-title">Project Role Capacities</h2>
-            <form onSubmit={handleSaveReqs} className="stack" style={{ marginTop: 10 }}>
+            <div className="card-header">
+              <div>
+                <h2 className="card-title">Project Role Capacities</h2>
+                <p className="card-subtitle">
+                  Create projects or edit required role capacities.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={openNewProjectModal}
+                disabled={!isLive}
+                title={!isLive ? fallbackReadOnlyTip : "Create a new project with initial role capacities"}
+              >
+                <FolderPlus size={13} />
+                + New Project
+              </button>
+            </div>
+            <form onSubmit={handleSaveReqs} className="stack">
               <div className="field">
                 <label>Project</label>
-                <select value={editProjName} onChange={(e) => setEditProjName(e.target.value)}>
-                  {projects.map((p) => (
-                    <option key={p.projectName} value={p.projectName}>
-                      {p.projectName}
-                    </option>
-                  ))}
-                </select>
+                <div className="row-wrap" style={{ gap: 6 }}>
+                  <select
+                    value={editProjName}
+                    onChange={(e) => setEditProjName(e.target.value)}
+                    style={{ flex: 1, minWidth: 180 }}
+                  >
+                    {projects.map((p) => (
+                      <option key={p.projectName} value={p.projectName}>
+                        {p.projectName}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="btn btn-outline-ink btn-sm"
+                    disabled={!isLive || !editProjName}
+                    title={
+                      !isLive
+                        ? fallbackReadOnlyTip
+                        : selectedEditTeamCount > 0
+                        ? `Referenced by ${selectedEditTeamCount} team(s) — remove teams first`
+                        : `Delete project "${editProjName}"`
+                    }
+                    onClick={() => {
+                      if (editProjName) onDeleteProject(editProjName, selectedEditTeamCount);
+                    }}
+                    style={{ color: isLive && editProjName ? "var(--crimson-text)" : undefined }}
+                  >
+                    <Trash2 size={13} />
+                    Delete Project
+                  </button>
+                </div>
               </div>
               <div className="table-wrap">
                 <table>
@@ -780,6 +909,130 @@ export function TeamsPage({
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      )}
+      {/* Compact Modal: Create New Project */}
+      {newProjModalOpen && (
+        <div
+          className="modal-backdrop"
+          onClick={() => {
+            if (!creatingProj) setNewProjModalOpen(false);
+          }}
+        >
+          <div
+            className="modal-box"
+            style={{ maxWidth: 480 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="card-header" style={{ marginBottom: 10 }}>
+              <div>
+                <h2 className="card-title">Create New Project</h2>
+                <p className="card-subtitle">
+                  Define project name and initial required role capacities.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-outline-ink btn-icon"
+                onClick={() => setNewProjModalOpen(false)}
+                disabled={creatingProj}
+                aria-label="Close modal"
+              >
+                <X size={14} />
+              </button>
+            </div>
+
+            {newProjErr && (
+              <div className="banner banner-error" style={{ marginBottom: 10 }}>
+                {newProjErr}
+              </div>
+            )}
+
+            <form onSubmit={handleCreateProjectSubmit} className="stack">
+              <div className="field">
+                <label>Project Name</label>
+                <input
+                  required
+                  autoFocus
+                  value={newProjName}
+                  onChange={(e) => setNewProjName(e.target.value)}
+                  placeholder="e.g., Campus Marketplace Platform"
+                />
+              </div>
+
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Role</th>
+                      <th>Required</th>
+                      <th>Capacity</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {roles.map((r) => {
+                      const cap = newProjReqMap[r.name] ?? 0;
+                      const enabled = cap > 0;
+                      return (
+                        <tr key={r.name}>
+                          <td>{shortRole(r.name)}</td>
+                          <td>
+                            <input
+                              type="checkbox"
+                              checked={enabled}
+                              onChange={(e) =>
+                                setNewProjReqMap((prev) => ({
+                                  ...prev,
+                                  [r.name]: e.target.checked ? prev[r.name] || 1 : 0,
+                                }))
+                              }
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              min={1}
+                              max={10}
+                              disabled={!enabled}
+                              value={enabled ? cap : 1}
+                              onChange={(e) =>
+                                setNewProjReqMap((prev) => ({
+                                  ...prev,
+                                  [r.name]: Math.max(1, Number(e.target.value) || 1),
+                                }))
+                              }
+                              style={{ width: 64 }}
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="row-wrap" style={{ justifyContent: "space-between", paddingTop: 4 }}>
+                <span className="mono" style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>
+                  Team size:{" "}
+                  {Object.values(newProjReqMap).reduce((acc, v) => acc + (v > 0 ? v : 0), 0)}
+                </span>
+                <div className="row-wrap" style={{ gap: 6 }}>
+                  <button
+                    type="button"
+                    className="btn btn-outline-ink"
+                    onClick={() => setNewProjModalOpen(false)}
+                    disabled={creatingProj}
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" className="btn btn-primary" disabled={creatingProj}>
+                    <Plus size={14} />
+                    {creatingProj ? "Creating..." : "Create Project"}
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
       )}

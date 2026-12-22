@@ -17,6 +17,7 @@ from .db import (
 )
 from .models import (
     AutoGenerateApplyRequest,
+    ProjectCreate,
     ProjectRequirementsUpdate,
     StudentCreate,
     StudentUpdate,
@@ -152,6 +153,18 @@ def list_roles():
 @app.get("/api/projects")
 def list_projects():
     return _with_fallback(services.get_projects, fb.get_projects)
+
+
+@app.post("/api/projects", status_code=201)
+def create_project(payload: ProjectCreate):
+    _require_live_neo4j()
+    return services.create_project(payload)
+
+
+@app.delete("/api/projects/{project_name}")
+def delete_project(project_name: str, force: bool = False):
+    _require_live_neo4j()
+    return services.delete_project(project_name, force=force)
 
 
 @app.get("/api/project")

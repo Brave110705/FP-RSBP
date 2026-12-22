@@ -4,6 +4,8 @@ import type {
   GraphData,
   HealthStatus,
   ParityResult,
+  ProjectCreatePayload,
+  ProjectDeleteResponse,
   ProjectInfo,
   RoleDef,
   StudentRec,
@@ -58,6 +60,17 @@ export const api = {
   clearDb: () => request<DashboardData>("/api/datasets/clear", { method: "POST" }),
   getRoles: () => request<RoleDef[]>("/api/roles"),
   getProjects: () => request<ProjectInfo[]>("/api/projects"),
+  createProject: (payload: ProjectCreatePayload) =>
+    request<ProjectInfo>("/api/projects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+  deleteProject: (projectName: string, force = false) =>
+    request<ProjectDeleteResponse>(
+      `/api/projects/${encodeURIComponent(projectName)}${force ? "?force=true" : ""}`,
+      { method: "DELETE" }
+    ),
   updateProjectRequirements: (payload: {
     projectName: string;
     requirements: { role: string; requiredCapacity: number }[];

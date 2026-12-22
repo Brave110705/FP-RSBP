@@ -48,6 +48,11 @@ class RoleRequirementIn(BaseModel):
     requiredCapacity: int = Field(..., ge=1)
 
 
+class ProjectCreate(BaseModel):
+    projectName: str = Field(..., min_length=1)
+    requirements: list[RoleRequirementIn] = Field(..., min_length=1)
+
+
 class ProjectRequirementsUpdate(BaseModel):
     projectName: str = Field(..., min_length=1)
     requirements: list[RoleRequirementIn] = Field(..., min_length=1)

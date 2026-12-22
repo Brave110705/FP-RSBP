@@ -26,6 +26,16 @@ export interface ProjectInfo {
   teamCount?: number;
 }
 
+export interface ProjectCreatePayload {
+  projectName: string;
+  requirements: { role: string; requiredCapacity: number }[];
+}
+
+export interface ProjectDeleteResponse {
+  deleted: string;
+  deletedTeams: string[];
+}
+
 export interface RoleDistItem {
   role: string;
   label: string;

@@ -507,7 +507,29 @@ export function App() {
                 roles={roles}
                 projects={projects}
                 selectedProject={selectedProject}
+                isLive={isLive}
                 technicalRules={technicalRules}
+                onCreateProject={async (payload) => {
+                  const created = await api.createProject(payload);
+                  await refreshAll();
+                  return created;
+                }}
+                onDeleteProject={(projectName, teamCount) => {
+                  const warn =
+                    teamCount > 0
+                      ? `This project is currently referenced by ${teamCount} team(s). Delete or reassign those teams first.`
+                      : `Permanently delete project "${projectName}" and its role requirements?`;
+                  askConfirm(
+                    `Delete Project "${projectName}"?`,
+                    warn,
+                    "Delete Project",
+                    async () => {
+                      await runWithBusy(`Deleting project ${projectName}...`, async () => {
+                        await api.deleteProject(projectName);
+                      });
+                    }
+                  );
+                }}
                 onCreateTeam={async (name, projName) => {
                   await api.createTeam(name, projName);
                   await refreshAll();

@@ -15,6 +15,7 @@ from . import cypher_queries as cq
 from .db import get_session, query_records, run_statements
 from .models import (
     AutoGenerateApplyRequest,
+    ProjectCreate,
     ProjectRequirementsUpdate,
     StudentCreate,
     StudentUpdate,
@@ -630,6 +631,114 @@ def assign_student(payload: TeamAssignIn) -> dict[str, Any]:
             derive_all(tx)
             tx.commit()
     return {"studentID": payload.studentID, "teamName": payload.teamName, "assignedRole": payload.assignedRole}
+
+
+def create_project(payload: ProjectCreate) -> dict[str, Any]:
+    target_name = payload.projectName.strip()
+    if not target_name:
+        raise HTTPException(status_code=400, detail="Project name cannot be empty")
+
+    valid_roles = {r["name"] for r in get_roles()}
+    seen: set[str] = set()
+    for req in payload.requirements:
+        if req.role not in valid_roles:
+            raise HTTPException(status_code=400, detail=f"Unknown role '{req.role}'")
+        if req.role in seen:
+            raise HTTPException(status_code=400, detail=f"Duplicate role '{req.role}' in requirements")
+        seen.add(req.role)
+
+    with get_session() as session:
+        session.execute_write(lambda tx: apply_schema(tx))
+        session.execute_write(lambda tx: tx.run(cq.ENSURE_BASE_ROLES).consume())
+        with session.begin_transaction() as tx:
+            existing = tx.run(
+                """
+                MATCH (p:Project)
+                WHERE toLower(trim(p.projectName)) = toLower($pname)
+                RETURN p.projectName AS projectName
+                LIMIT 1
+                """,
+                {"pname": target_name},
+            ).single()
+            if existing:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Project '{existing['projectName']}' already exists",
+                )
+
+            tx.run(
+                "CREATE (p:Project {projectName: $pname})",
+                {"pname": target_name},
+            ).consume()
+            for req in payload.requirements:
+                tx.run(
+                    """
+                    MATCH (p:Project {projectName: $pname}), (r:Role {name: $role})
+                    MERGE (p)-[rr:REQUIRES_ROLE]->(r)
+                    SET rr.requiredCapacity = $cap
+                    """,
+                    {"pname": target_name, "role": req.role, "cap": int(req.requiredCapacity)},
+                ).consume()
+            derive_all(tx)
+            tx.commit()
+    return get_project_info(target_name)
+
+
+def delete_project(project_name: str, force: bool = False) -> dict[str, Any]:
+    target_name = project_name.strip()
+    if not target_name:
+        raise HTTPException(status_code=400, detail="Project name cannot be empty")
+
+    with get_session() as session:
+        with session.begin_transaction() as tx:
+            exists = tx.run(
+                "MATCH (p:Project {projectName: $pname}) RETURN p.projectName AS projectName",
+                {"pname": target_name},
+            ).single()
+            if not exists:
+                raise HTTPException(status_code=404, detail=f"Project '{target_name}' not found")
+
+            team_rec = tx.run(
+                """
+                MATCH (t:Team)-[:BELONGS_TO_PROJECT]->(p:Project {projectName: $pname})
+                RETURN collect(t.teamName) AS teams
+                """,
+                {"pname": target_name},
+            ).single()
+            ref_teams = sorted(team_rec["teams"]) if team_rec and team_rec["teams"] else []
+
+            if ref_teams and not force:
+                team_preview = ", ".join(ref_teams[:5])
+                if len(ref_teams) > 5:
+                    team_preview += f" (+{len(ref_teams) - 5} more)"
+                raise HTTPException(
+                    status_code=400,
+                    detail=(
+                        f"Cannot delete project '{target_name}' because it is still referenced by "
+                        f"{len(ref_teams)} team(s): {team_preview}. Delete or reassign those teams first."
+                    ),
+                )
+
+            if ref_teams and force:
+                tx.run(
+                    """
+                    MATCH (t:Team)-[:BELONGS_TO_PROJECT]->(p:Project {projectName: $pname})
+                    OPTIONAL MATCH (t)-[:HAS_MEMBER]->(s:Student)-[ar:HAS_ASSIGNED_ROLE]->(:Role)
+                    DELETE ar
+                    WITH DISTINCT t
+                    DETACH DELETE t
+                    """,
+                    {"pname": target_name},
+                ).consume()
+
+            tx.run(
+                "MATCH (p:Project {projectName: $pname}) DETACH DELETE p",
+                {"pname": target_name},
+            ).consume()
+            derive_all(tx)
+            tx.commit()
+
+    return {"deleted": target_name, "deletedTeams": ref_teams if force else []}
 
 
 def update_project_requirements(payload: ProjectRequirementsUpdate) -> dict[str, Any]:
