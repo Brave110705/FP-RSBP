@@ -80,8 +80,25 @@ export interface TeamAssessment {
   tieBreakers?: SkillTieBreaker[];
 }
 
+export interface HealthStatus {
+  status: string;
+  neo4j: "connected" | "offline";
+  dataSource: "Live Neo4j" | "Fallback Snapshot";
+  uri?: string;
+  message?: string;
+}
+
+export interface TechnicalRule {
+  title: string;
+  swrl: string;
+  cypher: string;
+}
+
+export type TechnicalRulesMap = Record<string, TechnicalRule>;
+
 export interface DashboardData {
   isEmpty: boolean;
+  dataSource?: "Live Neo4j" | "Fallback Snapshot";
   totalStudents: number;
   unassignedStudents: number;
   totalTeams: number;

@@ -120,20 +120,24 @@ def test_section6_decoupled_assessment_and_swap_behavior(client: TestClient):
     assert set(real_teams["Team Blue"]["classifications"]) == {"DiverseTeam", "BalancedTeam"}
 
 
-def test_full_kb_20_students_multiproject_scoring_and_whatif(client: TestClient):
+def test_full_kb_50_students_multiproject_scoring_and_whatif(client: TestClient):
     res = client.post("/api/datasets/full")
     assert res.status_code == 200
     dash = res.json()
-    assert dash["totalStudents"] == 20
-    assert dash["totalTeams"] == 4
-    assert dash["unassignedStudents"] == 2
-    assert len(dash["projects"]) == 2
+    assert dash["totalStudents"] == 50
+    assert dash["totalTeams"] == 9
+    assert dash["unassignedStudents"] == 5
+    assert len(dash["projects"]) == 4
 
     # Multi-project filtering
     kbse_teams = client.get("/api/teams/assessment?projectName=KBSE%20Final%20Project").json()
     campus_teams = client.get("/api/teams/assessment?projectName=Campus%20App%20Platform").json()
-    assert {t["teamName"] for t in kbse_teams} == {"Team Red", "Team Blue"}
+    transit_teams = client.get("/api/teams/assessment?projectName=Smart%20Campus%20Transit").json()
+    health_teams = client.get("/api/teams/assessment?projectName=Student%20Health%20Portal").json()
+    assert {t["teamName"] for t in kbse_teams} == {"Team Red", "Team Blue", "Team Silver"}
     assert {t["teamName"] for t in campus_teams} == {"Team Green", "Team Yellow"}
+    assert {t["teamName"] for t in transit_teams} == {"Team Cobalt", "Team Amber"}
+    assert {t["teamName"] for t in health_teams} == {"Team Teal", "Team Coral"}
 
     # Every team has score between 0 and 100 and reasoningTrace
     all_teams = {t["teamName"]: t for t in client.get("/api/teams/assessment").json()}
@@ -142,26 +146,41 @@ def test_full_kb_20_students_multiproject_scoring_and_whatif(client: TestClient)
         assert isinstance(t["reasoningTrace"], str) and len(t["reasoningTrace"]) > 0
     assert all_teams["Team Blue"]["compatibilityScore"] == 100
     assert all_teams["Team Green"]["compatibilityScore"] == 100
+    assert all_teams["Team Cobalt"]["compatibilityScore"] == 100
 
-    # Query #10: Yogi (and Budi) are HighlyIncompatibleAssignment
+    # Query #10: Budi, Yogi, Hana, Vino, Arya are HighlyIncompatibleAssignment
     incomp = client.get("/api/incompatible-assignments").json()
     incomp_names = {r["student"] for r in incomp}
-    assert "Yogi" in incomp_names
-    assert "Budi" in incomp_names
+    assert {"Budi", "Yogi", "Hana", "Vino", "Arya"}.issubset(incomp_names)
 
     # Query #11: Skill tie-breaker present on clashing teams
     tbs = client.get("/api/tie-breakers").json()
     assert any(r["team"] == "Team Red" for r in tbs)
     assert any(r["team"] == "Team Yellow" for r in tbs)
+    assert any(r["team"] == "Team Amber" for r in tbs)
 
-    # What-If on 20-student KB leaves DB unchanged
+    # Query #7: Safe / Mutually Beneficial cross-team swap between Team Red & Team Silver
+    sugs = client.get("/api/suggestions?projectName=KBSE%20Final%20Project").json()
+    assert any(
+        sw["clashingTeam"] == "Team Red"
+        and sw["partnerTeam"] == "Team Silver"
+        and sw["swapSafety"].startswith("Safe")
+        for sw in sugs["crossTeamSwaps"]
+    )
+
+    # Technical rules endpoint returns SWRL & Cypher snippets
+    rules_res = client.get("/api/technical-rules")
+    assert rules_res.status_code == 200
+    assert "incompatible_assignment" in rules_res.json()
+
+    # What-If on 50-student KB leaves DB unchanged
     sim = client.post(
         "/api/whatif/simulate",
         json={
-            "projectName": "Campus App Platform",
+            "projectName": "KBSE Final Project",
             "changes": [
-                {"type": "move_student", "studentID": "S020", "targetTeamName": "Team Yellow"},
-                {"type": "move_student", "studentID": "S018", "targetTeamName": None},
+                {"type": "move_student", "studentID": "S002", "targetTeamName": "Team Silver"},
+                {"type": "move_student", "studentID": "S046", "targetTeamName": "Team Red"},
             ],
         },
     )
@@ -169,7 +188,7 @@ def test_full_kb_20_students_multiproject_scoring_and_whatif(client: TestClient)
     assert sim.json()["rolledBack"] is True
     assert sim.json()["verifiedUnchanged"] is True
 
-    # Parity check on 20-student KB: all student/team rows match except the structural note row
+    # Parity check on 50-student KB: all student/team rows match except the structural note row
     parity = client.get("/api/parity").json()
     assert parity["isFullKbLoaded"] is True
     non_struct = [r for r in parity["rows"] if r["category"] != "Structural Parity Note"]

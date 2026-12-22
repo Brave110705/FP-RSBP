@@ -1407,7 +1407,19 @@ def get_graph_data(
         )
     if not rows:
         return {"nodes": [], "edges": []}
-    return {"nodes": rows[0]["nodes"], "edges": rows[0]["edgesRaw"]}
+    seen_nodes: dict[str, dict[str, Any]] = {}
+    for n in rows[0].get("nodes") or []:
+        nid = str(n.get("id") or "")
+        if nid and nid not in seen_nodes:
+            seen_nodes[nid] = n
+    seen_edges: dict[str, dict[str, Any]] = {}
+    for e in rows[0].get("edgesRaw") or []:
+        eid = str(e.get("id") or "")
+        src = str(e.get("source") or "")
+        tgt = str(e.get("target") or "")
+        if eid and eid not in seen_edges and src in seen_nodes and tgt in seen_nodes:
+            seen_edges[eid] = e
+    return {"nodes": list(seen_nodes.values()), "edges": list(seen_edges.values())}
 
 
 # ---------------------------------------------------------------------------
@@ -1420,7 +1432,13 @@ def get_parity_check() -> dict[str, Any]:
     expected = json.loads(PARITY_PATH.read_text(encoding="utf-8"))
     teams = {t["teamName"]: t for t in get_team_assessment()}
     students = {s["studentName"]: s for s in get_student_recommendations()}
-    is_full_kb = len(students) == 20 and "Team Green" in teams and "Team Yellow" in teams
+    is_full_kb = (
+        len(students) == 50
+        and "Team Green" in teams
+        and "Team Yellow" in teams
+        and "Team Cobalt" in teams
+        and "Team Silver" in teams
+    )
     is_section6 = len(students) == 7 and "Team Red" in teams and "Team Blue" in teams
 
     with get_session() as session:

@@ -36,7 +36,7 @@ export function ParityPage({ onLoadFullKb }: ParityPageProps) {
             <h2 className="card-title">OWL Ontology vs Live Neo4j Parity Check</h2>
             <p className="card-subtitle">
               Compares <span className="mono">parity/owl_expected.json</span> (generated from the
-              20-student OWL file) against live Neo4j reasoning results.
+              50-student OWL file) against live Neo4j / Fallback reasoning results.
             </p>
           </div>
           <div className="row-wrap">
@@ -70,7 +70,7 @@ export function ParityPage({ onLoadFullKb }: ParityPageProps) {
             {!data.isFullKbLoaded && (
               <div className="banner banner-error" style={{ justifyContent: "space-between" }}>
                 <span>
-                  Load the 20-student full knowledge base to compare all 20 students and 4 teams
+                  Load the 50-student full knowledge base to compare all 50 students and 9 teams
                   against the updated OWL ontology.
                 </span>
                 <button
@@ -82,7 +82,7 @@ export function ParityPage({ onLoadFullKb }: ParityPageProps) {
                   }}
                 >
                   <BookOpen size={14} />
-                  Load full KB (20 students) &amp; Re-check
+                  Load full KB (50 students) &amp; Re-check
                 </button>
               </div>
             )}

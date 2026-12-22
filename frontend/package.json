@@ -12,7 +12,8 @@
     "cytoscape": "^3.30.4",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "vis-network": "^10.3.1"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
@@ -20,5 +21,8 @@
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.6.3",
     "vite": "^6.0.3"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
   }
 }

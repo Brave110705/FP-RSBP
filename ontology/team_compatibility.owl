@@ -537,7 +537,7 @@
     <!--
     ///////////////////////////////////////////////////////////////////////////////////////
     //
-    // Individuals (20 Students S001-S020, 2 Projects, 4 Teams, 6 Roles, Skills & Experiences)
+    // Individuals (50 Students S001-S050, 4 Projects, 9 Teams, 6 Roles, 10 Skills, 4 Experiences)
     //
     ///////////////////////////////////////////////////////////////////////////////////////
      -->
@@ -666,7 +666,6 @@
     </owl:NamedIndividual>
 
     <!-- Projects & Requirements -->
-    <!-- Project 1: KBSE Final Project (Original 3-Role Scenario) -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Project_KBSE">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Project"/>
         <projectName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">KBSE Final Project</projectName>
@@ -701,7 +700,6 @@
         <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
     </owl:NamedIndividual>
 
-    <!-- Project 2: Campus App Platform (Expanded 6-Role Scenario) -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Project_CampusApp">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Project"/>
         <projectName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Campus App Platform</projectName>
@@ -716,52 +714,168 @@
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Req_CampusApp">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectRequirement"/>
-        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_Frontend"/>
-        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_Backend"/>
-        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_UIUX"/>
-        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_Database"/>
-        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_PM"/>
-        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_QA"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_Frontend"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_Backend"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_UIUX"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_Database"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_PM"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_QA"/>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_Frontend">
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_Frontend">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
         <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
         <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_Backend">
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_Backend">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
         <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
         <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_UIUX">
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_UIUX">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
         <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
         <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_Database">
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_Database">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
         <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
         <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_PM">
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_PM">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
         <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
         <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
     </owl:NamedIndividual>
 
-    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_QA">
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_QA">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
         <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
         <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
     </owl:NamedIndividual>
 
-    <!-- Students (S001-S020), Ranked Preferences, Skills & Experiences -->
-    <!-- Andi (S001): Team Red | Assigned: Frontend (Rank 1) -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Project_SmartTransit">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Project"/>
+        <projectName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Smart Campus Transit</projectName>
+        <requiresRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <requiresRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <requiresRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <requiresRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <requiresRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <requiresRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasRequirement rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Req_SmartTransit"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Req_SmartTransit">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectRequirement"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_Frontend"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_Backend"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_UIUX"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_Database"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_PM"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_QA"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_Frontend">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
+        <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_Backend">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
+        <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_UIUX">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
+        <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_Database">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
+        <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_PM">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
+        <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_QA">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
+        <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Project_HealthPortal">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Project"/>
+        <projectName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Student Health Portal</projectName>
+        <requiresRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <requiresRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <requiresRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <requiresRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <requiresRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <requiresRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasRequirement rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Req_HealthPortal"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Req_HealthPortal">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectRequirement"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_Frontend"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_Backend"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_UIUX"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_Database"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_PM"/>
+        <hasRequiredRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_QA"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_Frontend">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
+        <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_Backend">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
+        <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_UIUX">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
+        <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_Database">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
+        <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_PM">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
+        <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_QA">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#RequiredRole"/>
+        <forRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <requiredCapacity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</requiredCapacity>
+    </owl:NamedIndividual>
+
+    <!-- Students (S001-S050), Ranked Preferences, Skills & Experiences -->
+    <!-- Andi (S001) | Team Red -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Andi">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S001</studentID>
@@ -792,7 +906,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Budi (S002): Team Red | Assigned: Backend (Rank 3 -> HighlyIncompatibleAssignment) -->
+    <!-- Budi (S002) | Team Red -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Budi">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S002</studentID>
@@ -822,7 +936,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Citra (S003): Team Red | Assigned: UIUX (Rank 1) -->
+    <!-- Citra (S003) | Team Red -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Citra">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S003</studentID>
@@ -851,7 +965,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Deni (S004): Team Blue | Assigned: Frontend (Rank 1) -->
+    <!-- Deni (S004) | Team Blue -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Deni">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S004</studentID>
@@ -881,7 +995,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Eka (S005): Team Blue | Assigned: Backend (Rank 1) -->
+    <!-- Eka (S005) | Team Blue -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Eka">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S005</studentID>
@@ -911,7 +1025,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Fajar (S006): Team Blue | Assigned: UIUX (Rank 1) -->
+    <!-- Fajar (S006) | Team Blue -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Fajar">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S006</studentID>
@@ -940,7 +1054,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Gita (S007): Unassigned Student -> matches Team_Red needsRole BackendField_Role -->
+    <!-- Gita (S007) | UnassignedStudent -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Gita">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UnassignedStudent"/>
@@ -970,7 +1084,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Raka (S008): Team Green | Assigned: Frontend (Rank 1) -->
+    <!-- Raka (S008) | Team Green -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Raka">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S008</studentID>
@@ -1000,7 +1114,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Nabila (S009): Team Green | Assigned: Backend (Rank 1) -->
+    <!-- Nabila (S009) | Team Green -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Nabila">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S009</studentID>
@@ -1030,7 +1144,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Bagas (S010): Team Green | Assigned: UIUX (Rank 1) -->
+    <!-- Bagas (S010) | Team Green -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bagas">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S010</studentID>
@@ -1059,7 +1173,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Tiara (S011): Team Green | Assigned: Database (Rank 1) -->
+    <!-- Tiara (S011) | Team Green -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Tiara">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S011</studentID>
@@ -1089,7 +1203,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Dimas (S012): Team Green | Assigned: ProjectManagement (Rank 1) -->
+    <!-- Dimas (S012) | Team Green -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Dimas">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S012</studentID>
@@ -1118,7 +1232,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Salsabila (S013): Team Green | Assigned: QualityAssurance (Rank 1) -->
+    <!-- Salsabila (S013) | Team Green -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Salsabila">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S013</studentID>
@@ -1148,7 +1262,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Iqbal (S014): Team Yellow | Assigned: Frontend (Rank 1) -->
+    <!-- Iqbal (S014) | Team Yellow -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Iqbal">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S014</studentID>
@@ -1178,7 +1292,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Nadia (S015): Team Yellow | Assigned: Backend (Rank 1) -->
+    <!-- Nadia (S015) | Team Yellow -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Nadia">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S015</studentID>
@@ -1208,7 +1322,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Farhan (S016): Team Yellow | Assigned: Database (Rank 1, clashes with Kezia) -->
+    <!-- Farhan (S016) | Team Yellow -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Farhan">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S016</studentID>
@@ -1238,7 +1352,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Kezia (S017): Team Yellow | Assigned: UIUX (Rank 2 alternative) -->
+    <!-- Kezia (S017) | Team Yellow -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Kezia">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S017</studentID>
@@ -1268,7 +1382,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Yogi (S018): Team Yellow | Assigned: ProjectManagement (Rank 3 -> HighlyIncompatibleAssignment) -->
+    <!-- Yogi (S018) | Team Yellow -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Yogi">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S018</studentID>
@@ -1298,7 +1412,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Melati (S019): Team Yellow | Assigned: QualityAssurance (Rank 1, clashes with Yogi) -->
+    <!-- Melati (S019) | Team Yellow -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Melati">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S019</studentID>
@@ -1329,7 +1443,7 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
-    <!-- Rafi (S020): Unassigned Student -> matches Team_Yellow needsRole ProjectManagementField_Role -->
+    <!-- Rafi (S020) | UnassignedStudent -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Rafi">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UnassignedStudent"/>
@@ -1359,6 +1473,902 @@
         <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
     </owl:NamedIndividual>
 
+    <!-- Alya (S021) | Team Cobalt -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Alya">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S021</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Alya</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Alya_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Alya_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Alya_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_React"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_HTML_CSS"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Figma"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Web_Internship"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Alya_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Alya_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Alya_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Bintang (S022) | Team Cobalt -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bintang">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S022</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bintang</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Bintang_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Bintang_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Bintang_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_NodeJS"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Python"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_SQL"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Web_Internship"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bintang_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bintang_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bintang_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Cahya (S023) | Team Cobalt -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Cahya">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S023</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cahya</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Cahya_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Cahya_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Cahya_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Figma"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_HTML_CSS"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Jira"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Freelance_UIUX"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Cahya_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Cahya_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Cahya_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Danang (S024) | Team Cobalt -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Danang">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S024</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Danang</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Danang_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Danang_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Danang_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_SQL"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_PostgreSQL"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_NodeJS"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Web_Internship"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Danang_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Danang_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Danang_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Elvira (S025) | Team Cobalt -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Elvira">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S025</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Elvira</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Elvira_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Elvira_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Elvira_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Jira"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Figma"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Campus_Org_PM"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Elvira_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Elvira_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Elvira_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Fadhil (S026) | Team Cobalt -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Fadhil">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S026</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Fadhil</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Fadhil_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Fadhil_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Fadhil_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Selenium"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Cypress"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Python"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_QA_Bootcamp"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Fadhil_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Fadhil_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Fadhil_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Galih (S027) | Team Amber -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Galih">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S027</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Galih</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Galih_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Galih_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Galih_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_React"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_HTML_CSS"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_SQL"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_PostgreSQL"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Web_Internship"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Galih_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Galih_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Galih_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Hana (S028) | Team Amber -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Hana">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S028</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Hana</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Hana_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Hana_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Hana_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_React"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_HTML_CSS"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Figma"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_SQL"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Freelance_UIUX"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Hana_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Hana_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Hana_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Irfan (S029) | Team Amber -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Irfan">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S029</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Irfan</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Irfan_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Irfan_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Irfan_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_NodeJS"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Python"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_SQL"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Web_Internship"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Irfan_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Irfan_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Irfan_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Jihan (S030) | Team Amber -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Jihan">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S030</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Jihan</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Jihan_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Jihan_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Jihan_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Figma"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_HTML_CSS"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Freelance_UIUX"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Jihan_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Jihan_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Jihan_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Kevin (S031) | Team Amber -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Kevin">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S031</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Kevin</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Kevin_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Kevin_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Kevin_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Jira"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_NodeJS"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Campus_Org_PM"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Kevin_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Kevin_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Kevin_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Laras (S032) | Team Amber -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Laras">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S032</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Laras</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Laras_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Laras_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Laras_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Selenium"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Cypress"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Jira"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_QA_Bootcamp"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Laras_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Laras_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Laras_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Mahesa (S033) | Team Teal -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Mahesa">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S033</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Mahesa</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Mahesa_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Mahesa_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Mahesa_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_React"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_HTML_CSS"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Figma"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Web_Internship"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Mahesa_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Mahesa_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Mahesa_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Naufal (S034) | Team Teal -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Naufal">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S034</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Naufal</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Naufal_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Naufal_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Naufal_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_NodeJS"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Python"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_PostgreSQL"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Selenium"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Web_Internship"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Naufal_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Naufal_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Naufal_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Olivia (S035) | Team Teal -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Olivia">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S035</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Olivia</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Olivia_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Olivia_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Olivia_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Figma"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_HTML_CSS"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Freelance_UIUX"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Olivia_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Olivia_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Olivia_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Prama (S036) | Team Teal -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Prama">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S036</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Prama</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Prama_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Prama_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Prama_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Python"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Selenium"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Cypress"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_QA_Bootcamp"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Prama_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Prama_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Prama_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Qonita (S037) | Team Teal -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Qonita">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S037</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Qonita</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Qonita_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Qonita_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Qonita_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_SQL"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_PostgreSQL"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Python"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Web_Internship"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Qonita_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Qonita_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Qonita_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Reza (S038) | Team Teal -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Reza">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S038</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Reza</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Reza_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Reza_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Reza_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Jira"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Cypress"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Campus_Org_PM"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Reza_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Reza_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Reza_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Syifa (S039) | Team Coral -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Syifa">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S039</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Syifa</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Syifa_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Syifa_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Syifa_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_React"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_HTML_CSS"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Figma"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Web_Internship"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Syifa_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Syifa_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Syifa_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Tegar (S040) | Team Coral -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Tegar">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S040</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Tegar</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Tegar_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Tegar_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Tegar_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Jira"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_NodeJS"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Python"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Campus_Org_PM"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Tegar_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Tegar_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Tegar_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Utami (S041) | Team Coral -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Utami">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S041</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Utami</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Utami_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Utami_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Utami_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Figma"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_HTML_CSS"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Freelance_UIUX"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Utami_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Utami_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Utami_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Vino (S042) | Team Coral -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Vino">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S042</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Vino</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Vino_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Vino_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Vino_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Jira"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Cypress"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_NodeJS"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Campus_Org_PM"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Vino_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Vino_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Vino_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Wulan (S043) | Team Coral -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Wulan">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S043</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Wulan</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Wulan_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Wulan_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Wulan_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_SQL"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_PostgreSQL"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Python"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Web_Internship"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Wulan_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Wulan_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Wulan_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Yudha (S044) | Team Coral -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Yudha">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S044</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Yudha</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Yudha_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Yudha_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Yudha_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Selenium"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Cypress"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_React"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_QA_Bootcamp"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Yudha_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Yudha_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Yudha_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Zahra (S045) | Team Silver -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Zahra">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S045</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Zahra</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Zahra_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Zahra_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Zahra_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_NodeJS"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Python"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_React"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Web_Internship"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Zahra_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Zahra_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Zahra_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Arya (S046) | Team Silver -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Arya">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S046</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Arya</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Arya_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Arya_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Arya_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_NodeJS"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Python"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_React"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Web_Internship"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Arya_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Arya_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Arya_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Bella (S047) | Team Silver -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bella">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S047</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bella</studentName>
+        <hasAssignedRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Bella_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Bella_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Bella_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Figma"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_HTML_CSS"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Freelance_UIUX"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bella_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bella_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bella_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Candra (S048) | UnassignedStudent -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Candra">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UnassignedStudent"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S048</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Candra</studentName>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Candra_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Candra_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Candra_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_SQL"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_PostgreSQL"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Python"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Web_Internship"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Candra_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Candra_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Candra_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Dinda (S049) | UnassignedStudent -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Dinda">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UnassignedStudent"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S049</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Dinda</studentName>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Dinda_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Dinda_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Dinda_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Selenium"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Cypress"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Figma"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_QA_Bootcamp"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Dinda_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Dinda_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Dinda_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
+    <!-- Endra (S050) | UnassignedStudent -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Endra">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Student"/>
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UnassignedStudent"/>
+        <studentID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">S050</studentID>
+        <studentName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Endra</studentName>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Endra_Pref1"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Endra_Pref2"/>
+        <hasPreference rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Endra_Pref3"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_React"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_HTML_CSS"/>
+        <hasSkill rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Skill_Figma"/>
+        <hasExperience rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Exp_Web_Internship"/>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Endra_Pref1">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Endra_Pref2">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRank>
+    </owl:NamedIndividual>
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Endra_Pref3">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#InterestPreference"/>
+        <prefersField rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasRank>
+    </owl:NamedIndividual>
+
     <!-- Teams (with closure axioms for Open World Assumption reasoning) -->
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Red">
         <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Team"/>
@@ -1377,7 +2387,7 @@
             </owl:Restriction>
         </rdf:type>
         <teamName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Team Red</teamName>
-        <rdfs:comment>Has a Frontend primary-interest clash (Andi and Budi) and lacks a primary-interest Backend member (Budi is incompatibly assigned to Backend at Rank 3). needsRole indicates a rebalancing/replacement need matched by unassigned student Gita.</rdfs:comment>
+        <rdfs:comment>Team Red scored 40/100 (TeamWithInterestClash, TeamWithMissingRole): Interest clash on [FrontendField] (-20) | Missing required role [BackendField] (-25) | Incompatible assignment [Budi-&gt;BackendField(Rank 3)] (-15).</rdfs:comment>
         <belongsToProject rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Project_KBSE"/>
         <needsRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
         <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Andi"/>
@@ -1402,11 +2412,36 @@
             </owl:Restriction>
         </rdf:type>
         <teamName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Team Blue</teamName>
-        <rdfs:comment>Balanced 3-role team covering Frontend, Backend, and UIUX with zero clashes.</rdfs:comment>
+        <rdfs:comment>Team Blue scored 100/100 (DiverseTeam, BalancedTeam): all required roles for KBSE Final Project are covered with 0 interest clashes and 0 incompatible assignments.</rdfs:comment>
         <belongsToProject rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Project_KBSE"/>
         <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Deni"/>
         <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Eka"/>
         <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Fajar"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Silver">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Team"/>
+        <rdf:type>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#hasMember"/>
+                <owl:allValuesFrom>
+                    <owl:Class>
+                        <owl:oneOf rdf:parseType="Collection">
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Zahra"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Arya"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bella"/>
+                        </owl:oneOf>
+                    </owl:Class>
+                </owl:allValuesFrom>
+            </owl:Restriction>
+        </rdf:type>
+        <teamName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Team Silver</teamName>
+        <rdfs:comment>Team Silver scored 40/100 (TeamWithInterestClash, TeamWithMissingRole): Interest clash on [BackendField] (-20) | Missing required role [FrontendField] (-25) | Incompatible assignment [Arya-&gt;FrontendField(Rank 3)] (-15).</rdfs:comment>
+        <belongsToProject rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Project_KBSE"/>
+        <needsRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#FrontendField_Role"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Zahra"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Arya"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Bella"/>
     </owl:NamedIndividual>
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Green">
@@ -1429,7 +2464,7 @@
             </owl:Restriction>
         </rdf:type>
         <teamName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Team Green</teamName>
-        <rdfs:comment>Balanced 6-role team covering Frontend, Backend, UIUX, Database, ProjectManagement, and QualityAssurance with zero clashes.</rdfs:comment>
+        <rdfs:comment>Team Green scored 100/100 (DiverseTeam, BalancedTeam): all required roles for Campus App Platform are covered with 0 interest clashes and 0 incompatible assignments.</rdfs:comment>
         <belongsToProject rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Project_CampusApp"/>
         <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Raka"/>
         <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Nabila"/>
@@ -1459,7 +2494,7 @@
             </owl:Restriction>
         </rdf:type>
         <teamName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Team Yellow</teamName>
-        <rdfs:comment>Has DatabaseField (Farhan, Kezia) and QualityAssuranceField (Yogi, Melati) clashes, lacks primary-interest UIUX and ProjectManagement members, and Yogi is incompatibly assigned to ProjectManagement (Rank 3). needsRole ProjectManagementField_Role is matched by unassigned student Rafi.</rdfs:comment>
+        <rdfs:comment>Team Yellow scored 0/100 (TeamWithInterestClash, TeamWithMissingRole): Interest clash on [DatabaseField, QualityAssuranceField] (-40) | Missing required role [UIUXField, ProjectManagementField] (-50) | Incompatible assignment [Yogi-&gt;ProjectManagementField(Rank 3)] (-15).</rdfs:comment>
         <belongsToProject rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Project_CampusApp"/>
         <needsRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#UIUXField_Role"/>
         <needsRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#ProjectManagementField_Role"/>
@@ -1469,6 +2504,129 @@
         <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Kezia"/>
         <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Yogi"/>
         <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Melati"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Cobalt">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Team"/>
+        <rdf:type>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#hasMember"/>
+                <owl:allValuesFrom>
+                    <owl:Class>
+                        <owl:oneOf rdf:parseType="Collection">
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Alya"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bintang"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Cahya"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Danang"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Elvira"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Fadhil"/>
+                        </owl:oneOf>
+                    </owl:Class>
+                </owl:allValuesFrom>
+            </owl:Restriction>
+        </rdf:type>
+        <teamName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Team Cobalt</teamName>
+        <rdfs:comment>Team Cobalt scored 100/100 (DiverseTeam, BalancedTeam): all required roles for Smart Campus Transit are covered with 0 interest clashes and 0 incompatible assignments.</rdfs:comment>
+        <belongsToProject rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Project_SmartTransit"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Alya"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Bintang"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Cahya"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Danang"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Elvira"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Fadhil"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Amber">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Team"/>
+        <rdf:type>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#hasMember"/>
+                <owl:allValuesFrom>
+                    <owl:Class>
+                        <owl:oneOf rdf:parseType="Collection">
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Galih"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Hana"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Irfan"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Jihan"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Kevin"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Laras"/>
+                        </owl:oneOf>
+                    </owl:Class>
+                </owl:allValuesFrom>
+            </owl:Restriction>
+        </rdf:type>
+        <teamName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Team Amber</teamName>
+        <rdfs:comment>Team Amber scored 40/100 (TeamWithInterestClash, TeamWithMissingRole): Interest clash on [FrontendField] (-20) | Missing required role [DatabaseField] (-25) | Incompatible assignment [Hana-&gt;DatabaseField(Rank 3)] (-15).</rdfs:comment>
+        <belongsToProject rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Project_SmartTransit"/>
+        <needsRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#DatabaseField_Role"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Galih"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Hana"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Irfan"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Jihan"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Kevin"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Laras"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Teal">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Team"/>
+        <rdf:type>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#hasMember"/>
+                <owl:allValuesFrom>
+                    <owl:Class>
+                        <owl:oneOf rdf:parseType="Collection">
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Mahesa"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Naufal"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Olivia"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Prama"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Qonita"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Reza"/>
+                        </owl:oneOf>
+                    </owl:Class>
+                </owl:allValuesFrom>
+            </owl:Restriction>
+        </rdf:type>
+        <teamName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Team Teal</teamName>
+        <rdfs:comment>Team Teal scored 55/100 (TeamWithInterestClash, TeamWithMissingRole): Interest clash on [BackendField] (-20) | Missing required role [QualityAssuranceField] (-25).</rdfs:comment>
+        <belongsToProject rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Project_HealthPortal"/>
+        <needsRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#QualityAssuranceField_Role"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Mahesa"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Naufal"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Olivia"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Prama"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Qonita"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Reza"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Coral">
+        <rdf:type rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Team"/>
+        <rdf:type>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#hasMember"/>
+                <owl:allValuesFrom>
+                    <owl:Class>
+                        <owl:oneOf rdf:parseType="Collection">
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Syifa"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Tegar"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Utami"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Vino"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Wulan"/>
+                            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Yudha"/>
+                        </owl:oneOf>
+                    </owl:Class>
+                </owl:allValuesFrom>
+            </owl:Restriction>
+        </rdf:type>
+        <teamName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Team Coral</teamName>
+        <rdfs:comment>Team Coral scored 40/100 (TeamWithInterestClash, TeamWithMissingRole): Interest clash on [ProjectManagementField] (-20) | Missing required role [BackendField] (-25) | Incompatible assignment [Vino-&gt;BackendField(Rank 3)] (-15).</rdfs:comment>
+        <belongsToProject rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Project_HealthPortal"/>
+        <needsRole rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#BackendField_Role"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Syifa"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Tegar"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Utami"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Vino"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Wulan"/>
+        <hasMember rdf:resource="http://www.semanticweb.org/its/kbse/team-compatibility#Yudha"/>
     </owl:NamedIndividual>
 
     <!--
@@ -1508,7 +2666,7 @@
         </owl:members>
     </rdf:Description>
 
-    <!-- Distinct Students (S001-S020) -->
+    <!-- Distinct Students (50 total: S001-S050) -->
     <rdf:Description>
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDifferent"/>
         <owl:distinctMembers rdf:parseType="Collection">
@@ -1532,10 +2690,40 @@
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Yogi"/>
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Melati"/>
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Rafi"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Alya"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bintang"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Cahya"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Danang"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Elvira"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Fadhil"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Galih"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Hana"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Irfan"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Jihan"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Kevin"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Laras"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Mahesa"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Naufal"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Olivia"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Prama"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Qonita"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Reza"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Syifa"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Tegar"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Utami"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Vino"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Wulan"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Yudha"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Zahra"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Arya"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bella"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Candra"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Dinda"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Endra"/>
         </owl:distinctMembers>
     </rdf:Description>
 
-    <!-- Distinct Roles -->
+    <!-- Distinct Roles (6 total) -->
     <rdf:Description>
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDifferent"/>
         <owl:distinctMembers rdf:parseType="Collection">
@@ -1548,52 +2736,73 @@
         </owl:distinctMembers>
     </rdf:Description>
 
-    <!-- Distinct Teams -->
+    <!-- Distinct Teams (9 total) -->
     <rdf:Description>
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDifferent"/>
         <owl:distinctMembers rdf:parseType="Collection">
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Red"/>
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Blue"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Silver"/>
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Green"/>
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Yellow"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Cobalt"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Amber"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Teal"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Team_Coral"/>
         </owl:distinctMembers>
     </rdf:Description>
 
-    <!-- Distinct Projects -->
+    <!-- Distinct Projects (4 total) -->
     <rdf:Description>
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDifferent"/>
         <owl:distinctMembers rdf:parseType="Collection">
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Project_KBSE"/>
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Project_CampusApp"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Project_SmartTransit"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Project_HealthPortal"/>
         </owl:distinctMembers>
     </rdf:Description>
 
-    <!-- Distinct Project Requirements -->
+    <!-- Distinct Project Requirements (4 total) -->
     <rdf:Description>
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDifferent"/>
         <owl:distinctMembers rdf:parseType="Collection">
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Req_KBSE"/>
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Req_CampusApp"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Req_SmartTransit"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Req_HealthPortal"/>
         </owl:distinctMembers>
     </rdf:Description>
 
-    <!-- Distinct Required Roles -->
+    <!-- Distinct Required Roles (21 total) -->
     <rdf:Description>
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDifferent"/>
         <owl:distinctMembers rdf:parseType="Collection">
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Frontend"/>
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Backend"/>
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_UIUX"/>
-            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_Frontend"/>
-            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_Backend"/>
-            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_UIUX"/>
-            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_Database"/>
-            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_PM"/>
-            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_Campus_QA"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_Frontend"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_Backend"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_UIUX"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_Database"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_PM"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_CampusApp_QA"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_Frontend"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_Backend"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_UIUX"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_Database"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_PM"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_SmartTransit_QA"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_Frontend"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_Backend"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_UIUX"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_Database"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_PM"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#ReqRole_HealthPortal_QA"/>
         </owl:distinctMembers>
     </rdf:Description>
 
-    <!-- Distinct Skills -->
+    <!-- Distinct Skills (10 total) -->
     <rdf:Description>
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDifferent"/>
         <owl:distinctMembers rdf:parseType="Collection">
@@ -1610,7 +2819,7 @@
         </owl:distinctMembers>
     </rdf:Description>
 
-    <!-- Distinct Experiences -->
+    <!-- Distinct Experiences (4 total) -->
     <rdf:Description>
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDifferent"/>
         <owl:distinctMembers rdf:parseType="Collection">
@@ -1621,7 +2830,7 @@
         </owl:distinctMembers>
     </rdf:Description>
 
-    <!-- Distinct Interest Preferences (60 total) -->
+    <!-- Distinct Interest Preferences (150 total) -->
     <rdf:Description>
         <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDifferent"/>
         <owl:distinctMembers rdf:parseType="Collection">
@@ -1685,6 +2894,96 @@
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Rafi_Pref1"/>
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Rafi_Pref2"/>
             <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Rafi_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Alya_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Alya_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Alya_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bintang_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bintang_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bintang_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Cahya_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Cahya_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Cahya_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Danang_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Danang_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Danang_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Elvira_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Elvira_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Elvira_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Fadhil_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Fadhil_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Fadhil_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Galih_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Galih_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Galih_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Hana_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Hana_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Hana_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Irfan_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Irfan_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Irfan_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Jihan_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Jihan_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Jihan_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Kevin_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Kevin_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Kevin_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Laras_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Laras_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Laras_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Mahesa_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Mahesa_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Mahesa_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Naufal_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Naufal_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Naufal_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Olivia_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Olivia_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Olivia_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Prama_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Prama_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Prama_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Qonita_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Qonita_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Qonita_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Reza_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Reza_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Reza_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Syifa_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Syifa_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Syifa_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Tegar_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Tegar_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Tegar_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Utami_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Utami_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Utami_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Vino_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Vino_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Vino_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Wulan_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Wulan_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Wulan_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Yudha_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Yudha_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Yudha_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Zahra_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Zahra_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Zahra_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Arya_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Arya_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Arya_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bella_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bella_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Bella_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Candra_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Candra_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Candra_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Dinda_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Dinda_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Dinda_Pref3"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Endra_Pref1"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Endra_Pref2"/>
+            <rdf:Description rdf:about="http://www.semanticweb.org/its/kbse/team-compatibility#Endra_Pref3"/>
         </owl:distinctMembers>
     </rdf:Description>
 

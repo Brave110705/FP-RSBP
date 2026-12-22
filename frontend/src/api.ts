@@ -2,12 +2,14 @@ import type {
   AutoGenPreview,
   DashboardData,
   GraphData,
+  HealthStatus,
   ParityResult,
   ProjectInfo,
   RoleDef,
   StudentRec,
   SuggestionsData,
   TeamAssessment,
+  TechnicalRulesMap,
   WhatIfChange,
   WhatIfResult,
 } from "./types";
@@ -44,6 +46,10 @@ function withProject(base: string, projectName?: string | null): string {
 }
 
 export const api = {
+  getHealth: () => request<HealthStatus>("/api/health"),
+  reconnectNeo4j: () =>
+    request<HealthStatus>("/api/health/reconnect", { method: "POST" }),
+  getTechnicalRules: () => request<TechnicalRulesMap>("/api/technical-rules"),
   getDashboard: (projectName?: string | null) =>
     request<DashboardData>(withProject("/api/dashboard", projectName)),
   loadFullKb: () => request<DashboardData>("/api/datasets/full", { method: "POST" }),

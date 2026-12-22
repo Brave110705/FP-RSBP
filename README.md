@@ -72,8 +72,8 @@ With Neo4j (or Docker Desktop) running, run from the project root:
 ## 4. Load Data & Explore
 
 1. Open **http://localhost:5173** in your browser.
-2. On the **Dashboard**, click one of the dataset buttons to seed Neo4j:
-   - **Load full KB (20)** *(default: `neo4j/02_seed_data.cypher` — 20 students, 2 projects, 4 teams, skills, experiences)*
+2. On the **Dashboard**, click one of the dataset buttons to seed Neo4j (or run immediately in read-only **Fallback Snapshot** mode if Neo4j is offline):
+   - **Load full KB (50)** *(default: `neo4j/02_seed_data.cypher` — 50 students S001–S050, 4 projects, 9 teams, 6 roles, 10 skills, 4 experiences)*
    - **Section 6 (7)** *(`backend/seeds/section6_seed.cypher` — 7-student baseline + `Gita`)*
    - **Extended (14)** *(14-student, 4-role dataset with `capacity=2`)*
 

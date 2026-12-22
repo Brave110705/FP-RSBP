@@ -1,13 +1,20 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Optional
+from typing import Any, Callable, Optional, TypeVar
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 
+from . import fallback_snapshot as fb
 from . import services
-from .db import close_driver, get_driver
+from .db import (
+    check_neo4j_status,
+    close_driver,
+    is_neo4j_online,
+    mark_offline,
+    reconnect_driver,
+)
 from .models import (
     AutoGenerateApplyRequest,
     ProjectRequirementsUpdate,
@@ -20,16 +27,42 @@ from .models import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SAMPLES_DIR = REPO_ROOT / "samples"
+PARITY_PATH = REPO_ROOT / "parity" / "owl_expected.json"
+
+T = TypeVar("T")
+
+
+def _with_fallback(live_fn: Callable[[], T], fallback_fn: Callable[[], T]) -> T:
+    """Execute against live Neo4j when online; seamlessly fall back to 50-student snapshot when offline."""
+    if is_neo4j_online():
+        try:
+            return live_fn()
+        except HTTPException:
+            raise
+        except Exception as exc:
+            mark_offline(f"Live Neo4j error ({type(exc).__name__}); switched to Fallback Snapshot.")
+    return fallback_fn()
+
+
+def _require_live_neo4j() -> None:
+    """Guard write/mutation endpoints so offline Fallback Snapshot stays cleanly read-only."""
+    if not is_neo4j_online():
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Neo4j is currently offline (running in read-only Fallback Snapshot mode). "
+                "Start Neo4j and click Reconnect to perform write or dataset mutations."
+            ),
+        )
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    # Apply neo4j/01_schema.cypher at startup as required
-    try:
-        services.apply_schema()
-    except Exception:
-        # Neo4j may still be booting when backend starts; dataset loaders also apply schema.
-        pass
+    if is_neo4j_online(force=True):
+        try:
+            services.apply_schema()
+        except Exception:
+            pass
     yield
     close_driver()
 
@@ -37,7 +70,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     title="TeamFit KBSE API",
     description="Knowledge-Based Student Team Compatibility Assessment & Role Recommendation System",
-    version="1.1.0",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
@@ -52,106 +85,154 @@ app.add_middleware(
 
 @app.get("/api/health")
 def health():
-    try:
-        driver = get_driver()
-        driver.verify_connectivity()
-        return {"status": "ok", "neo4j": "connected"}
-    except Exception as exc:
-        raise HTTPException(status_code=503, detail=f"Neo4j unavailable: {exc}") from exc
+    return check_neo4j_status(force=False)
+
+
+@app.post("/api/health/reconnect")
+def reconnect():
+    status = reconnect_driver()
+    if status["neo4j"] == "connected":
+        try:
+            services.apply_schema()
+        except Exception:
+            pass
+    return status
+
+
+@app.get("/api/technical-rules")
+def get_technical_rules():
+    return fb.get_technical_rules()
 
 
 @app.get("/api/dashboard")
 def get_dashboard(projectName: Optional[str] = None):
-    return services.get_dashboard(project_name=projectName)
+    def _live():
+        data = services.get_dashboard(project_name=projectName)
+        data["dataSource"] = "Live Neo4j"
+        return data
+
+    return _with_fallback(_live, lambda: fb.get_dashboard(project_name=projectName))
 
 
 @app.post("/api/datasets/full")
 def load_full_kb(projectName: Optional[str] = None):
-    return services.load_full_kb_dataset(project_name=projectName)
+    _require_live_neo4j()
+    data = services.load_full_kb_dataset(project_name=projectName)
+    data["dataSource"] = "Live Neo4j"
+    return data
 
 
 @app.post("/api/datasets/section6")
 def load_section6():
-    return services.load_section6_dataset()
+    _require_live_neo4j()
+    data = services.load_section6_dataset()
+    data["dataSource"] = "Live Neo4j"
+    return data
 
 
 @app.post("/api/datasets/extended")
 def load_extended():
-    return services.load_extended_dataset()
+    _require_live_neo4j()
+    data = services.load_extended_dataset()
+    data["dataSource"] = "Live Neo4j"
+    return data
 
 
 @app.post("/api/datasets/clear")
 def clear_db():
+    _require_live_neo4j()
     return services.clear_database()
 
 
 @app.get("/api/roles")
 def list_roles():
-    return services.get_roles()
+    return _with_fallback(services.get_roles, fb.get_roles)
 
 
 @app.get("/api/projects")
 def list_projects():
-    return services.get_projects()
+    return _with_fallback(services.get_projects, fb.get_projects)
 
 
 @app.get("/api/project")
 def get_project(projectName: Optional[str] = None):
-    return services.get_project_info(project_name=projectName)
+    return _with_fallback(
+        lambda: services.get_project_info(project_name=projectName),
+        lambda: fb.get_project_info(project_name=projectName),
+    )
 
 
 @app.put("/api/project/requirements")
 def put_project_requirements(payload: ProjectRequirementsUpdate):
+    _require_live_neo4j()
     return services.update_project_requirements(payload)
 
 
 @app.get("/api/teams/assessment")
 def get_team_assessment(projectName: Optional[str] = None):
-    return services.get_team_assessment(project_name=projectName)
+    return _with_fallback(
+        lambda: services.get_team_assessment(project_name=projectName),
+        lambda: fb.get_team_assessment(project_name=projectName),
+    )
 
 
 @app.get("/api/incompatible-assignments")
 def get_incompatible_assignments(projectName: Optional[str] = None):
-    return services.get_incompatible_assignments(project_name=projectName)
+    return _with_fallback(
+        lambda: services.get_incompatible_assignments(project_name=projectName),
+        lambda: fb.get_incompatible_assignments(project_name=projectName),
+    )
 
 
 @app.get("/api/tie-breakers")
 def get_tie_breakers(projectName: Optional[str] = None):
-    return services.get_skill_tie_breakers(project_name=projectName)
+    return _with_fallback(
+        lambda: services.get_skill_tie_breakers(project_name=projectName),
+        lambda: fb.get_skill_tie_breakers(project_name=projectName),
+    )
 
 
 @app.post("/api/teams")
 def create_team(payload: TeamCreate):
+    _require_live_neo4j()
     return services.create_team(payload)
 
 
 @app.delete("/api/teams/{team_name}")
 def delete_team(team_name: str):
+    _require_live_neo4j()
     return services.delete_team(team_name)
 
 
 @app.post("/api/teams/assign")
 def assign_student(payload: TeamAssignIn):
+    _require_live_neo4j()
     return services.assign_student(payload)
 
 
 @app.get("/api/students")
 def list_students(projectName: Optional[str] = None):
-    return services.get_student_recommendations(project_name=projectName)
+    return _with_fallback(
+        lambda: services.get_student_recommendations(project_name=projectName),
+        lambda: fb.get_student_recommendations(project_name=projectName),
+    )
 
 
 @app.post("/api/students")
 def add_student(payload: StudentCreate):
+    _require_live_neo4j()
     return services.create_student(payload)
 
 
 @app.put("/api/students/{student_id}")
 def edit_student(student_id: str, payload: StudentUpdate):
+    _require_live_neo4j()
     return services.update_student(student_id, payload)
 
 
 @app.delete("/api/students/{student_id}")
 def remove_student(student_id: str):
+    _require_live_neo4j()
     return services.delete_student(student_id)
 
 
@@ -159,6 +240,7 @@ def remove_student(student_id: str):
 async def upload_csv(
     kind: str, file: UploadFile = File(...), projectName: Optional[str] = None
 ):
+    _require_live_neo4j()
     raw = await file.read()
     try:
         text = raw.decode("utf-8")
@@ -183,13 +265,20 @@ def download_sample_csv(kind: str):
 
 @app.post("/api/whatif/simulate")
 def simulate_what_if(payload: WhatIfRequest):
-    return services.simulate_what_if(payload.changes, project_name=payload.projectName)
+    return _with_fallback(
+        lambda: {
+            **services.simulate_what_if(payload.changes, project_name=payload.projectName),
+            "dataSource": "Live Neo4j",
+        },
+        lambda: fb.simulate_what_if(payload.changes, project_name=payload.projectName),
+    )
 
 
 @app.post("/api/auto-generate/preview")
 def preview_auto_generate(
     projectName: Optional[str] = None, include_baseline: bool = True, seed: int = 42
 ):
+    _require_live_neo4j()
     return services.preview_auto_generate(
         project_name=projectName, include_baseline=include_baseline, seed=seed
     )
@@ -197,12 +286,16 @@ def preview_auto_generate(
 
 @app.post("/api/auto-generate/apply")
 def apply_auto_generate(payload: AutoGenerateApplyRequest):
+    _require_live_neo4j()
     return services.apply_auto_generate(payload)
 
 
 @app.get("/api/suggestions")
 def get_suggestions(projectName: Optional[str] = None):
-    return services.get_suggestions(project_name=projectName)
+    return _with_fallback(
+        lambda: services.get_suggestions(project_name=projectName),
+        lambda: fb.get_suggestions(project_name=projectName),
+    )
 
 
 @app.get("/api/graph")
@@ -211,19 +304,27 @@ def get_graph(
     teamName: Optional[str] = None,
     studentID: Optional[str] = None,
 ):
-    return services.get_graph_data(
-        project_name=projectName, team_name=teamName, student_id=studentID
+    return _with_fallback(
+        lambda: services.get_graph_data(
+            project_name=projectName, team_name=teamName, student_id=studentID
+        ),
+        lambda: fb.get_graph_data(
+            project_name=projectName, team_name=teamName, student_id=studentID
+        ),
     )
 
 
 @app.get("/api/parity")
 def get_parity():
-    return services.get_parity_check()
+    return _with_fallback(
+        services.get_parity_check,
+        lambda: fb.get_parity_check(PARITY_PATH),
+    )
 
 
 @app.get("/api/export/turtle")
 def export_turtle():
-    ttl = services.export_turtle()
+    ttl = _with_fallback(services.export_turtle, fb.export_turtle)
     return PlainTextResponse(
         ttl,
         media_type="text/turtle",

@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { Download, Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Download, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
 import type { RoleDef, StudentRec, TeamAssessment } from "../types";
-import { proficiencyLabel, StatusBadge } from "../components/Badge";
-import { ExplainExpander } from "../components/ExplainExpander";
+import { shortRole, StatusBadge } from "../components/Badge";
+import { Pagination } from "../components/Pagination";
 
 interface StudentsPageProps {
   students: StudentRec[];
@@ -38,6 +38,8 @@ interface CsvErr {
   message: string;
 }
 
+const PAGE_SIZE = 10;
+
 export function StudentsPage({
   students,
   roles,
@@ -48,6 +50,12 @@ export function StudentsPage({
   onUploadCsv,
 }: StudentsPageProps) {
   const defaultRoles = roles.map((r) => r.name);
+  const [subTab, setSubTab] = useState<"directory" | "form" | "csv">("directory");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [roleFilter, setRoleFilter] = useState<string>("ALL");
+  const [page, setPage] = useState(1);
+
   const [editingId, setEditingId] = useState<string | null>(null);
   const [studentID, setStudentID] = useState("");
   const [studentName, setStudentName] = useState("");
@@ -66,6 +74,31 @@ export function StudentsPage({
   const [csvResult, setCsvResult] = useState<string | null>(null);
   const [csvErrors, setCsvErrors] = useState<CsvErr[]>([]);
   const [csvMessage, setCsvMessage] = useState<string | null>(null);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return students.filter((st) => {
+      if (roleFilter !== "ALL" && st.primaryRole !== roleFilter) return false;
+      if (statusFilter === "INCOMPATIBLE" && !st.highlyIncompatible) return false;
+      if (statusFilter === "CLASH" && !st.inClash) return false;
+      if (statusFilter === "UNASSIGNED" && !st.isUnassigned) return false;
+      if (
+        statusFilter === "ALIGNED" &&
+        (st.isUnassigned || st.highlyIncompatible || st.inClash)
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      const hay = `${st.studentID} ${st.studentName} ${st.teamName || "unassigned"} ${st.primaryRole || ""} ${st.skills.map((s) => s.name).join(" ")}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [students, search, statusFilter, roleFilter]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, statusFilter, roleFilter, students.length]);
+
+  const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const resetForm = () => {
     setEditingId(null);
@@ -104,6 +137,7 @@ export function StudentsPage({
     setTeamName(st.teamName || "");
     setAssignedRole(st.assignedRole || "");
     setFormErr(null);
+    setSubTab("form");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -155,6 +189,7 @@ export function StudentsPage({
         });
       }
       resetForm();
+      setSubTab("directory");
     } catch (err) {
       setFormErr(err instanceof Error ? err.message : "Failed to save student");
     } finally {
@@ -170,7 +205,7 @@ export function StudentsPage({
     setCsvMessage(null);
     try {
       const res = await onUploadCsv(csvFile);
-      setCsvResult(`Imported ${res.imported} student(s) successfully.`);
+      setCsvResult(`Imported ${res.imported} student(s).`);
       setCsvFile(null);
     } catch (err) {
       const detail = (err as Error & { detail?: { message?: string; errors?: CsvErr[] } }).detail;
@@ -185,139 +220,190 @@ export function StudentsPage({
 
   return (
     <div className="stack">
-      <div className="card">
-        <div className="card-header">
-          <div>
-            <h2 className="card-title">
-              Role Recommendations &amp; Student Profiles ({students.length})
-            </h2>
-            <p className="card-subtitle">
-              Primary roles (Rank 1), Rank 2 alternatives, clash-resolving options, numeric 1–5
-              skills with role support, and HighlyIncompatibleAssignment alerts (Query #10).
-            </p>
-          </div>
+      <div className="row-wrap" style={{ justifyContent: "space-between" }}>
+        <div className="subtab-bar">
+          <button
+            type="button"
+            className={`subtab-btn ${subTab === "directory" ? "active" : ""}`}
+            onClick={() => setSubTab("directory")}
+          >
+            Directory ({students.length})
+          </button>
+          <button
+            type="button"
+            className={`subtab-btn ${subTab === "form" ? "active" : ""}`}
+            onClick={() => setSubTab("form")}
+          >
+            {editingId ? `Edit ${editingId}` : "Add Student"}
+          </button>
+          <button
+            type="button"
+            className={`subtab-btn ${subTab === "csv" ? "active" : ""}`}
+            onClick={() => setSubTab("csv")}
+          >
+            CSV Import
+          </button>
         </div>
-        {students.length === 0 ? (
-          <p className="card-subtitle">No students in the graph yet.</p>
-        ) : (
-          <div className="stack">
-            {students.map((st) => (
-              <div
-                key={st.studentID}
+
+        {subTab === "directory" && (
+          <div className="row-wrap">
+            <div style={{ position: "relative" }}>
+              <Search
+                size={13}
                 style={{
-                  padding: 14,
-                  borderRadius: 8,
-                  border: "1px solid var(--ink-border)",
-                  backgroundColor: "rgba(1, 51, 40, 0.04)",
+                  position: "absolute",
+                  left: 9,
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  color: "var(--ink-muted)",
                 }}
-              >
-                <div className="row-wrap" style={{ justifyContent: "space-between" }}>
-                  <div className="row-wrap">
-                    <span className="mono badge badge-neutral">{st.studentID}</span>
-                    <strong style={{ fontSize: 16 }}>{st.studentName}</strong>
-                    <span className="badge badge-neutral">
-                      {st.teamName ? `${st.teamName} (${st.projectName || "Project"})` : "Unassigned"}
-                    </span>
-                    {st.assignedRole && (
-                      <span className="mono badge badge-neutral">
-                        Assigned: {st.assignedRole} (Rank #{st.assignedRank ?? "?"})
-                      </span>
-                    )}
-                    {st.highlyIncompatible && (
-                      <StatusBadge status="HighlyIncompatibleAssignment" />
-                    )}
-                    {st.inClash && <StatusBadge status="TeamWithInterestClash" />}
-                  </div>
-                  <div className="row-wrap">
-                    <button
-                      type="button"
-                      className="btn btn-outline-ink btn-sm"
-                      onClick={() => startEdit(st)}
-                    >
-                      <Pencil size={13} />
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-outline-ink btn-sm"
-                      onClick={() => onDeleteStudent(st.studentID)}
-                    >
-                      <Trash2 size={13} />
-                      Delete
-                    </button>
-                  </div>
-                </div>
-
-                <div className="row-wrap" style={{ marginTop: 10, fontSize: 13.5 }}>
-                  <span>
-                    <strong>Primary Role:</strong>{" "}
-                    <span className="mono">{st.primaryRole || "None"}</span>
-                  </span>
-                  <span>
-                    <strong>Rank 2 Alternative:</strong>{" "}
-                    <span className="mono">{st.alternativeRoles.join(", ") || "None"}</span>
-                  </span>
-                  <span>
-                    <strong>Full Ranks:</strong>{" "}
-                    <span className="mono">
-                      {st.ranks.map((r) => `#${r.rank} ${r.role}`).join(" → ")}
-                    </span>
-                  </span>
-                </div>
-
-                {(st.skills.length > 0 || st.experiences.length > 0) && (
-                  <div className="row-wrap" style={{ marginTop: 6, fontSize: 12.5 }}>
-                    {st.skills.length > 0 && (
-                      <span>
-                        <strong>Skills:</strong>{" "}
-                        {st.skills
-                          .map(
-                            (sk) =>
-                              `${sk.label || sk.name} (${proficiencyLabel(sk.proficiencyLevel)}${
-                                sk.supportsRole ? ` → ${sk.supportsRole}` : ""
-                              })`
-                          )
-                          .join(", ")}
-                      </span>
-                    )}
-                    {st.experiences.length > 0 && (
-                      <span>
-                        <strong>Experience:</strong> {st.experiences.join(", ")}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {st.inClash && st.clashAlternatives.length > 0 && (
-                  <div
-                    style={{
-                      marginTop: 8,
-                      padding: "8px 10px",
-                      borderRadius: 8,
-                      backgroundColor: "var(--copper-soft)",
-                      border: "1px solid var(--copper)",
-                      fontSize: 13,
-                    }}
-                  >
-                    <strong>Clash Alternative Options:</strong>{" "}
-                    {st.clashAlternatives.map((ca) => (
-                      <span key={ca.role} className="mono" style={{ marginRight: 12 }}>
-                        #{ca.rank} {ca.role} (team {ca.teamCurrentCount}/
-                        {ca.requiredCapacity ?? "?"}
-                        {ca.resolvesDeficit ? " — fills open slot" : ""})
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                <ExplainExpander label="Explain recommendation" items={[st.explanation]} />
-              </div>
-            ))}
+              />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search ID, name, skill..."
+                style={{ paddingLeft: 28, width: 195 }}
+              />
+            </div>
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+              <option value="ALL">All Statuses</option>
+              <option value="INCOMPATIBLE">Rank 3 Risk</option>
+              <option value="CLASH">Clashing</option>
+              <option value="UNASSIGNED">Unassigned</option>
+              <option value="ALIGNED">Aligned</option>
+            </select>
+            <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+              <option value="ALL">All Roles</option>
+              {roles.map((r) => (
+                <option key={r.name} value={r.name}>
+                  {shortRole(r.name)}
+                </option>
+              ))}
+            </select>
           </div>
         )}
       </div>
 
-      <div className="grid-2">
+      {/* SUBTAB 1: Paginated Student Directory Table */}
+      {subTab === "directory" && (
+        <div className="card">
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Student</th>
+                  <th>Team</th>
+                  <th>Rank 1</th>
+                  <th>Rank 2 / 3</th>
+                  <th>Assigned</th>
+                  <th>Status</th>
+                  <th>Skills (1–5)</th>
+                  <th style={{ textAlign: "right" }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paged.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} style={{ textAlign: "center", padding: 24, color: "var(--ink-muted)" }}>
+                      No students match the filter.
+                    </td>
+                  </tr>
+                ) : (
+                  paged.map((st) => {
+                    const r2 = st.ranks.find((r) => r.rank === 2);
+                    const r3 = st.ranks.find((r) => r.rank === 3);
+                    return (
+                      <tr key={st.studentID}>
+                        <td className="mono" style={{ color: "var(--ink-muted)" }}>
+                          {st.studentID}
+                        </td>
+                        <td>
+                          <strong>{st.studentName}</strong>
+                        </td>
+                        <td>
+                          {st.teamName ? (
+                            <span>{st.teamName}</span>
+                          ) : (
+                            <span style={{ color: "var(--ink-muted)" }}>Unassigned</span>
+                          )}
+                        </td>
+                        <td>{shortRole(st.primaryRole)}</td>
+                        <td style={{ color: "var(--ink-muted)", fontSize: 12 }}>
+                          {shortRole(r2?.role)} / {shortRole(r3?.role)}
+                        </td>
+                        <td>
+                          {st.assignedRole ? (
+                            <span
+                              style={{
+                                fontWeight: st.highlyIncompatible ? 700 : 500,
+                                color: st.highlyIncompatible ? "var(--crimson-text)" : "inherit",
+                              }}
+                            >
+                              {shortRole(st.assignedRole)}
+                              {st.assignedRank ? (
+                                <span className="mono" style={{ fontSize: 11, marginLeft: 3 }}>
+                                  (R{st.assignedRank})
+                                </span>
+                              ) : null}
+                            </span>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td>
+                          {st.highlyIncompatible ? (
+                            <StatusBadge status="HighlyIncompatibleAssignment" compact />
+                          ) : st.inClash ? (
+                            <StatusBadge status="TeamWithInterestClash" compact />
+                          ) : st.isUnassigned ? (
+                            <span className="badge badge-neutral">Unassigned</span>
+                          ) : (
+                            <span className="badge badge-ok">Aligned</span>
+                          )}
+                        </td>
+                        <td className="mono" style={{ fontSize: 11, color: "var(--ink-muted)" }}>
+                          {st.skills.map((sk) => `${sk.name}:${sk.proficiencyLevel}`).join(", ") || "—"}
+                        </td>
+                        <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                          <div className="row-wrap" style={{ justifyContent: "flex-end", gap: 4 }}>
+                            <button
+                              type="button"
+                              className="btn btn-outline-ink btn-icon"
+                              title={`Edit ${st.studentName}`}
+                              onClick={() => startEdit(st)}
+                            >
+                              <Pencil size={12} />
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-outline-ink btn-icon"
+                              title={`Delete ${st.studentName}`}
+                              onClick={() => onDeleteStudent(st.studentID)}
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <Pagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            totalItems={filtered.length}
+            onPageChange={setPage}
+          />
+        </div>
+      )}
+
+      {/* SUBTAB 2: Add / Edit Form */}
+      {subTab === "form" && (
         <div className="card">
           <div className="card-header">
             <div>
@@ -325,18 +411,24 @@ export function StudentsPage({
                 {editingId ? `Edit Student ${editingId}` : "Add Student"}
               </h2>
               <p className="card-subtitle">
-                Proficiency accepts 1–5 or Beginner (1) / Intermediate (3) / Advanced (5).
-                Optional 3rd part specifies SUPPORTS_ROLE (e.g. React:4:FrontendField).
+                Skills format: <span className="mono">Name:1-5[:SupportsRole]</span> separated by semicolons.
               </p>
             </div>
             {editingId && (
-              <button type="button" className="btn btn-outline-ink btn-sm" onClick={resetForm}>
+              <button
+                type="button"
+                className="btn btn-outline-ink btn-sm"
+                onClick={() => {
+                  resetForm();
+                  setSubTab("directory");
+                }}
+              >
                 Cancel Edit
               </button>
             )}
           </div>
           {formErr && (
-            <div className="banner banner-error" style={{ marginBottom: 12 }}>
+            <div className="banner banner-error" style={{ marginBottom: 10 }}>
               {formErr}
             </div>
           )}
@@ -350,7 +442,7 @@ export function StudentsPage({
                   disabled={Boolean(editingId)}
                   value={studentID}
                   onChange={(e) => setStudentID(e.target.value)}
-                  placeholder="S021"
+                  placeholder="S051"
                 />
               </div>
               <div className="field">
@@ -367,7 +459,7 @@ export function StudentsPage({
                 <select value={rank1} onChange={(e) => setRank1(e.target.value)}>
                   {roles.map((r) => (
                     <option key={r.name} value={r.name}>
-                      {r.name}
+                      {shortRole(r.name)}
                     </option>
                   ))}
                 </select>
@@ -377,7 +469,7 @@ export function StudentsPage({
                 <select value={rank2} onChange={(e) => setRank2(e.target.value)}>
                   {roles.map((r) => (
                     <option key={r.name} value={r.name}>
-                      {r.name}
+                      {shortRole(r.name)}
                     </option>
                   ))}
                 </select>
@@ -387,7 +479,7 @@ export function StudentsPage({
                 <select value={rank3} onChange={(e) => setRank3(e.target.value)}>
                   {roles.map((r) => (
                     <option key={r.name} value={r.name}>
-                      {r.name}
+                      {shortRole(r.name)}
                     </option>
                   ))}
                 </select>
@@ -398,13 +490,13 @@ export function StudentsPage({
                   <option value="">None</option>
                   {roles.map((r) => (
                     <option key={r.name} value={r.name}>
-                      {r.name}
+                      {shortRole(r.name)}
                     </option>
                   ))}
                 </select>
               </div>
               <div className="field">
-                <label>Team (Optional)</label>
+                <label>Team</label>
                 <select value={teamName} onChange={(e) => setTeamName(e.target.value)}>
                   <option value="">Unassigned</option>
                   {teams.map((t) => (
@@ -415,7 +507,7 @@ export function StudentsPage({
                 </select>
               </div>
               <div className="field">
-                <label>Actual Assigned Role (Optional)</label>
+                <label>Assigned Role</label>
                 <select
                   value={assignedRole}
                   disabled={!teamName}
@@ -424,7 +516,7 @@ export function StudentsPage({
                   <option value="">Not set</option>
                   {roles.map((r) => (
                     <option key={r.name} value={r.name}>
-                      {r.name}
+                      {shortRole(r.name)}
                     </option>
                   ))}
                 </select>
@@ -432,7 +524,7 @@ export function StudentsPage({
             </div>
             <div className="form-grid">
               <div className="field">
-                <label>Skills (Name:Level or Name:Level:Role)</label>
+                <label>Skills</label>
                 <input
                   value={skillsText}
                   onChange={(e) => setSkillsText(e.target.value)}
@@ -440,7 +532,7 @@ export function StudentsPage({
                 />
               </div>
               <div className="field">
-                <label>Experience (semicolon-separated)</label>
+                <label>Experience</label>
                 <input
                   value={experienceText}
                   onChange={(e) => setExperienceText(e.target.value)}
@@ -448,74 +540,59 @@ export function StudentsPage({
                 />
               </div>
             </div>
-            <div className="row-wrap">
+            <div>
               <button type="submit" className="btn btn-primary" disabled={submitting}>
-                <Plus size={15} />
+                <Plus size={14} />
                 {editingId ? "Update Student" : "Add Student"}
               </button>
             </div>
           </form>
         </div>
+      )}
 
+      {/* SUBTAB 3: CSV Import */}
+      {subTab === "csv" && (
         <div className="card">
           <div className="card-header">
             <div>
               <h2 className="card-title">Import students.csv</h2>
-              <p className="card-subtitle">
-                Columns: <span className="mono">studentID,studentName,rank1,rank2,rank3,skills,experience</span>.
-                Accepts numeric 1–5 or Beginner/Intermediate/Advanced proficiency.
+              <p className="card-subtitle mono">
+                studentID,studentName,rank1,rank2,rank3,skills,experience
               </p>
             </div>
             <a className="btn btn-outline-ink btn-sm" href="/api/csv/samples/students" download>
-              <Download size={14} />
+              <Download size={13} />
               Sample CSV
             </a>
           </div>
-          <form onSubmit={handleCsvUpload} className="stack">
+          <form onSubmit={handleCsvUpload} className="row-wrap">
             <input
               type="file"
               accept=".csv,text/csv"
               onChange={(e) => setCsvFile(e.target.files?.[0] || null)}
             />
-            <button type="submit" className="btn btn-primary" disabled={!csvFile}>
-              <Upload size={15} />
-              Validate &amp; Import students.csv
+            <button type="submit" className="btn btn-primary btn-sm" disabled={!csvFile}>
+              <Upload size={13} />
+              Validate &amp; Import
             </button>
           </form>
           {csvResult && (
-            <div className="banner banner-info" style={{ marginTop: 12 }}>
+            <div className="banner banner-info" style={{ marginTop: 10 }}>
               {csvResult}
             </div>
           )}
           {csvMessage && (
-            <div className="banner banner-error" style={{ marginTop: 12, flexDirection: "column" }}>
+            <div className="banner banner-error" style={{ marginTop: 10, flexDirection: "column" }}>
               <strong>{csvMessage}</strong>
-              {csvErrors.length > 0 && (
-                <div className="table-wrap" style={{ width: "100%", marginTop: 8 }}>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Row</th>
-                        <th>Field</th>
-                        <th>Error</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {csvErrors.map((er, idx) => (
-                        <tr key={idx}>
-                          <td className="mono">{er.row}</td>
-                          <td className="mono">{er.field}</td>
-                          <td>{er.message}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+              {csvErrors.map((er, idx) => (
+                <div key={idx} className="mono" style={{ fontSize: 11.5 }}>
+                  Row {er.row} ({er.field}): {er.message}
                 </div>
-              )}
+              ))}
             </div>
           )}
         </div>
-      </div>
+      )}
     </div>
   );
 }
