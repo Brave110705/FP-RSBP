@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeamCompat Analytics — OWL 2 DL &amp; Neo4j Decision Support</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col text-slate-900">
+
+  <!-- Compact NodeXL-Style Top Toolbar -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-8 h-8 rounded-md bg-slate-900 text-white flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/>
+            <circle cx="12" cy="18" r="2.5"/>
+            <line x1="7.2" y1="7.3" x2="10.7" y2="15.8"/>
+            <line x1="16.8" y1="7.3" x2="13.3" y2="15.8"/>
+            <line x1="7.5" y1="6" x2="16.5" y2="6"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-sm font-semibold tracking-tight text-slate-900">TeamCompat Analytics</div>
+          <div class="text-[11px] text-slate-500 hidden sm:block">OWL 2 DL · SWRL · Neo4j Knowledge Graph</div>
+        </div>
+      </div>
+
+      <!-- Global Project Filter & Search -->
+      <div class="flex items-center gap-2 flex-1 max-w-xl">
+        <select id="global-project-filter"
+                class="text-xs border border-slate-200 rounded-md px-2.5 py-1.5 bg-slate-50 text-slate-700 hover:border-slate-300 focus:outline-none focus:bg-white focus:border-indigo-500 max-w-[190px] truncate">
+          <option value="ALL">All Projects</option>
+        </select>
+
+        <div class="relative flex-1">
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="global-search-input" type="text" placeholder="Search student, ID, team, or role..."
+                 class="w-full text-xs border border-slate-200 rounded-md pl-8 pr-7 py-1.5 bg-slate-50 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500" />
+          <button id="btn-clear-search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs" title="Clear search">&times;</button>
+        </div>
+      </div>
+
+      <!-- Data Source Status & Reconnect -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div id="source-badge" title="Checking data source..."
+             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
+          <span id="source-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="source-label">Connecting</span>
+        </div>
+        <button id="btn-reconnect" title="Retry connecting to live Neo4j"
+                class="p-1.5 rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Streamlined Sub-Header Tab Bar -->
+    <div class="border-t border-slate-100 bg-white">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 overflow-x-auto">
+        <nav class="flex items-center gap-5 text-xs font-medium text-slate-500" id="workspace-nav">
+          <button data-tab="overview" class="ws-tab active py-2.5 whitespace-nowrap">Overview</button>
+          <button data-tab="graph" class="ws-tab py-2.5 whitespace-nowrap">Graph Explorer</button>
+          <button data-tab="table" class="ws-tab py-2.5 whitespace-nowrap">Teams &amp; Students</button>
+          <button data-tab="reasoning" class="ws-tab py-2.5 whitespace-nowrap">Reasoning</button>
+          <button data-tab="simulator" class="ws-tab py-2.5 whitespace-nowrap">What-If Studio</button>
+        </nav>
+        <div id="header-meta" class="hidden lg:flex items-center gap-3 text-[11px] font-mono-num text-slate-400 shrink-0"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Workspace Content -->
+  <main class="flex-1 w-full">
+
+    <!-- Loading Indicator -->
+    <div id="loading-state" class="py-20 text-center">
+      <div class="inline-block w-6 h-6 border-2 border-slate-200 border-t-indigo-600 rounded-full animate-spin"></div>
+      <p class="mt-2.5 text-xs text-slate-500">Loading knowledge graph &amp; ontology inferences...</p>
+    </div>
+
+    <!-- ==================== TAB 1: OVERVIEW ==================== -->
+    <section id="tab-overview" class="tab-panel hidden max-w-[1600px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <!-- Compact Metric Strip -->
+      <div id="kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+      <!-- Unassigned Student Pool -->
+      <div class="bg-white border border-slate-200 rounded-lg">
+        <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-800">Unassigned Student Pool</h2>
+            <span class="text-xs text-slate-500 hidden sm:inline">Matched via SWRL Rule 4 &amp; Neo4j Query 6</span>
+          </div>
+          <span id="unassigned-count-pill" class="text-[11px] font-mono-num text-slate-500">0 candidates</span>
+        </div>
+        <div id="unassigned-pool-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-slate-100"></div>
+      </div>
+
+      <!-- Projects & Team Score Cards -->
+      <div id="projects-container" class="space-y-6"></div>
+    </section>
+
+    <!-- ==================== TAB 2: GRAPH EXPLORER (NodeXL Centerpiece) ==================== -->
+    <section id="tab-graph" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 border-b border-slate-200 bg-white">
+        <!-- Left Compact Filter & Layout Rail -->
+        <aside class="lg:col-span-2 border-b lg:border-b-0 lg:border-r border-slate-200 p-4 space-y-4 bg-white">
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Layout Engine</div>
+            <select id="graph-layout-select" class="w-full text-xs border border-slate-200 rounded-md px-2.5 py-1.5 bg-slate-50 text-slate-800 focus:outline-none focus:border-indigo-500">
+              <option value="force">Force-Directed</option>
+              <option value="hierarchical">Hierarchical (Top-Down)</option>
+              <option value="circular">Circular Ring</option>
+            </select>
+          </div>
+
+          <div class="space-y-2.5 pt-3 border-t border-slate-100">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Filters</div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-1">Role Focus</label>
+              <select id="graph-role-filter" class="w-full text-xs border border-slate-200 rounded-md px-2 py-1.5 bg-slate-50 text-slate-800 focus:outline-none focus:border-indigo-500">
+                <option value="ALL">All 6 Roles</option>
+                <option value="FrontendField">Frontend</option>
+                <option value="BackendField">Backend</option>
+                <option value="UIUXField">UI/UX</option>
+                <option value="DatabaseField">Database</option>
+                <option value="ProjectManagementField">Project Mgmt</option>
+                <option value="QualityAssuranceField">QA</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5 pt-1">
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+                <input id="toggle-graph-labels" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-0" />
+                <span>Show Labels</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+                <input id="toggle-graph-skills" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-0" />
+                <span>Show Skills (10)</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+                <input id="toggle-graph-projects" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-0" />
+                <span>Show Projects</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs text-rose-700 font-medium cursor-pointer select-none">
+                <input id="toggle-graph-clashes" type="checkbox" class="rounded border-slate-300 text-rose-600 focus:ring-0" />
+                <span>Clashes &amp; Issues Only</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 pt-3 border-t border-slate-100">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Viewport</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-graph-fit" class="px-2 py-1.5 text-[11px] font-medium rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50">
+                Fit Graph
+              </button>
+              <button id="btn-graph-reset" class="px-2 py-1.5 text-[11px] font-medium rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50">
+                Reset
+              </button>
+            </div>
+            <button id="btn-graph-physics" class="w-full px-2 py-1.5 text-[11px] font-medium rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50">
+              Pause Physics
+            </button>
+          </div>
+
+          <!-- Compact Legend -->
+          <div class="pt-3 border-t border-slate-100 space-y-2 text-[11px] text-slate-600">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Legend</div>
+            <div class="grid grid-cols-2 gap-y-1 gap-x-2">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-slate-800"></span>Project</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-600"></span>Balanced</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-rose-600"></span>Conflicted</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Student</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>Rank &ge; 3</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 bg-indigo-600"></span>Unassigned</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Role</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>Skill</span>
+            </div>
+            <div class="pt-1.5 border-t border-slate-100 space-y-1 text-[10px]">
+              <div class="flex items-center gap-2"><span class="w-5 h-0.5 bg-rose-600"></span> Interest Clash</div>
+              <div class="flex items-center gap-2"><span class="w-5 border-t-2 border-dashed border-amber-600"></span> Missing Role</div>
+              <div class="flex items-center gap-2"><span class="w-5 h-0.5 bg-emerald-600"></span> Balanced Primary</div>
+              <div class="flex items-center gap-2"><span class="w-5 border-t-2 border-dashed border-indigo-600"></span> Suggested Match</div>
+            </div>
+            <div id="graph-metrics-bar" class="pt-2 border-t border-slate-100 text-[10px] font-mono-num text-slate-400"></div>
+          </div>
+        </aside>
+
+        <!-- Center Full-Height vis-network Canvas -->
+        <div class="lg:col-span-7 relative bg-slate-50">
+          <div id="graph-canvas"></div>
+        </div>
+
+        <!-- Right Node / Edge Inspector Drawer -->
+        <aside class="lg:col-span-3 border-t lg:border-t-0 lg:border-l border-slate-200 bg-white flex flex-col max-h-[calc(100vh-154px)] overflow-y-auto">
+          <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Graph Inspector</span>
+            <span id="inspector-kind" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">Idle</span>
+          </div>
+          <div id="graph-detail-content" class="p-4 flex-1 text-xs">
+            <div class="py-16 text-center text-slate-400">
+              <p class="font-medium text-slate-600">No Selection</p>
+              <p class="text-[11px] mt-1">Click any vertex or edge in the canvas to inspect its OWL/Neo4j properties, degree, and reasoning trace.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TEAMS & STUDENTS (NodeXL Tabular Workbook) ==================== -->
+    <section id="tab-table" class="tab-panel hidden max-w-[1600px] mx-auto px-4 sm:px-6 py-5 space-y-4">
+      <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <!-- Workbook Toolbar -->
+        <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 p-0.5 text-xs">
+            <button data-sheet="students" class="sheet-btn px-3 py-1 rounded font-semibold bg-white text-slate-900 border border-slate-200">
+              Students (<span id="sheet-students-count">50</span>)
+            </button>
+            <button data-sheet="teams" class="sheet-btn px-3 py-1 rounded font-medium text-slate-600 hover:text-slate-900">
+              Teams (<span id="sheet-teams-count">9</span>)
+            </button>
+          </div>
+
+          <div id="table-student-filters" class="flex flex-wrap items-center gap-2">
+            <select id="table-status-filter" class="text-xs border border-slate-200 rounded-md px-2.5 py-1.5 bg-slate-50 text-slate-700">
+              <option value="ALL">All Statuses</option>
+              <option value="INCOMPATIBLE">Incompatible (Rank &ge; 3)</option>
+              <option value="CLASH">Clashing Primary</option>
+              <option value="UNASSIGNED">Unassigned Only</option>
+              <option value="ALIGNED">Aligned</option>
+            </select>
+            <select id="table-role-filter" class="text-xs border border-slate-200 rounded-md px-2.5 py-1.5 bg-slate-50 text-slate-700">
+              <option value="ALL">All Primary Roles</option>
+              <option value="FrontendField">Frontend</option>
+              <option value="BackendField">Backend</option>
+              <option value="UIUXField">UI/UX</option>
+              <option value="DatabaseField">Database</option>
+              <option value="ProjectManagementField">Project Mgmt</option>
+              <option value="QualityAssuranceField">QA</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Students Sheet -->
+        <div id="sheet-students" class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="th-sort px-3.5 py-2.5" data-sort="studentID">ID</th>
+                <th class="th-sort px-3.5 py-2.5" data-sort="studentName">Student</th>
+                <th class="th-sort px-3.5 py-2.5" data-sort="teamName">Team</th>
+                <th class="th-sort px-3.5 py-2.5" data-sort="projectName">Project</th>
+                <th class="th-sort px-3.5 py-2.5" data-sort="primaryRole">Rank 1</th>
+                <th class="px-3.5 py-2.5">Rank 2 / 3</th>
+                <th class="th-sort px-3.5 py-2.5" data-sort="assignedRole">Assigned</th>
+                <th class="px-3.5 py-2.5">Status</th>
+                <th class="px-3.5 py-2.5">Skills (1–5)</th>
+                <th class="px-3.5 py-2.5 text-right">Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="students-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <!-- Teams Sheet -->
+        <div id="sheet-teams" class="hidden overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="th-sort px-4 py-2.5" data-team-sort="teamName">Team</th>
+                <th class="th-sort px-4 py-2.5" data-team-sort="projectName">Project</th>
+                <th class="th-sort px-4 py-2.5" data-team-sort="members">Members</th>
+                <th class="th-sort px-4 py-2.5" data-team-sort="compatibilityScore">Score</th>
+                <th class="px-4 py-2.5">Classifications</th>
+                <th class="px-4 py-2.5">Clashes</th>
+                <th class="px-4 py-2.5">Missing Roles</th>
+                <th class="px-4 py-2.5">Incompatible</th>
+                <th class="px-4 py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="teams-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: EXPLAINABLE REASONING ==================== -->
+    <section id="tab-reasoning" class="tab-panel hidden max-w-[1600px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <div class="bg-white border border-slate-200 rounded-lg px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-900">Why This Recommendation?</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Auditable explanations from OWL 2 DL axioms, 4 SWRL rules, and Neo4j Cypher Queries 7, 10, 11, and 12.
+          </p>
+        </div>
+        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-slate-900 text-white text-xs font-medium cursor-pointer select-none shrink-0">
+          <input id="toggle-technical-rules" type="checkbox" class="rounded border-slate-600 text-indigo-400 focus:ring-0" />
+          <span>Show Technical Rule (SWRL / Cypher)</span>
+        </label>
+      </div>
+
+      <!-- 1. Query 12 Reasoning Traces -->
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-700">1. Compatibility Score &amp; Reasoning Traces (Query 12)</h3>
+          <span class="text-[11px] font-mono-num text-slate-400">max(0, 100 - 20*clash - 25*missing - 15*underfilled - 15*incompatible)</span>
+        </div>
+        <div id="reasoning-traces-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        <div class="tech-rule-box hidden" data-rule="compatibility_score"></div>
+      </div>
+
+      <!-- 2. Query 11 Skill-Based Clash Tie-Breaker -->
+      <div class="space-y-2.5">
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-700">2. Skill-Based Clash Tie-Breaker (Query 11)</h3>
+          <p class="text-xs text-slate-500">Breaks role clashes by comparing 1–5 skill proficiency in the clashing role vs. missing project roles and Rank 2 preference.</p>
+        </div>
+        <div id="tiebreaker-container" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+        <div class="tech-rule-box hidden" data-rule="skill_tiebreaker"></div>
+      </div>
+
+      <!-- 3. Incompatible Assignments & 4. Cross-Team Swap Audit -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-700">3. Incompatible Assignments (SWRL Rule 3 &amp; Query 10)</h3>
+          <div id="incompatible-list" class="space-y-2"></div>
+          <div class="tech-rule-box hidden" data-rule="incompatible_assignment"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-700">4. Cross-Team Swap Safety Audit (Query 7)</h3>
+          <div id="swaps-list" class="space-y-2"></div>
+          <div class="tech-rule-box hidden" data-rule="cross_team_swap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: WHAT-IF STUDIO (Non-Destructive Simulator) ==================== -->
+    <section id="tab-simulator" class="tab-panel hidden max-w-[1600px] mx-auto px-4 sm:px-6 py-5 space-y-4">
+      <div class="bg-white border border-slate-200 rounded-lg px-5 py-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-semibold text-slate-900">What-If Studio</h2>
+              <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                Non-Destructive · Read-Only
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Preview team score, clash, missing-role, and classification diffs without writing to Neo4j or modifying persisted state.
+            </p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+            <input id="toggle-sim-rule" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-0" />
+            <span>Show Query 9 Rule</span>
+          </label>
+        </div>
+
+        <div id="sim-tech-rule" class="hidden"></div>
+
+        <!-- Preset Scenarios -->
+        <div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-slate-100">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">Presets:</span>
+          <button data-preset="fix-red" class="preset-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 transition">
+            Fix Team Red: Budi &rarr; Gita (40 &rarr; 100)
+          </button>
+          <button data-preset="safe-swap" class="preset-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 transition">
+            Safe Swap: Budi (Red) &harr; Arya (Silver)
+          </button>
+          <button data-preset="fix-amber" class="preset-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-50 transition">
+            Fix Team Amber: Hana &rarr; Candra (40 &rarr; 100)
+          </button>
+          <button data-preset="unsafe-swap" class="preset-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-rose-300 text-rose-800 hover:bg-rose-50 transition">
+            Unsafe Swap: Andi (Red) &harr; Eka (Blue)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left Controls + Drag & Drop Board -->
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-lg p-4 space-y-4">
+          <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-md" id="sim-mode-tabs">
+            <button data-mode="replace" class="sim-mode-btn py-1.5 rounded text-xs font-semibold bg-white text-slate-900 border border-slate-200">
+              Replace
+            </button>
+            <button data-mode="assign" class="sim-mode-btn py-1.5 rounded text-xs font-medium text-slate-600">
+              Add Unassigned
+            </button>
+            <button data-mode="swap" class="sim-mode-btn py-1.5 rounded text-xs font-medium text-slate-600">
+              Cross-Team Swap
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Target Team</label>
+              <select id="sim-target-team" class="w-full text-xs border border-slate-200 rounded-md px-2.5 py-1.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-indigo-500"></select>
+            </div>
+            <div id="sim-remove-wrap">
+              <label class="block text-[11px] font-medium text-slate-600 mb-1" id="sim-remove-label">Member to Replace</label>
+              <select id="sim-remove-student" class="w-full text-xs border border-slate-200 rounded-md px-2.5 py-1.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-indigo-500"></select>
+            </div>
+            <div id="sim-add-wrap">
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Incoming Student</label>
+              <select id="sim-add-student" class="w-full text-xs border border-slate-200 rounded-md px-2.5 py-1.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-indigo-500"></select>
+            </div>
+            <div id="sim-partner-wrap" class="hidden space-y-3">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">Partner Team</label>
+                <select id="sim-partner-team" class="w-full text-xs border border-slate-200 rounded-md px-2.5 py-1.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-indigo-500"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">Partner Team Member</label>
+                <select id="sim-partner-student" class="w-full text-xs border border-slate-200 rounded-md px-2.5 py-1.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-indigo-500"></select>
+              </div>
+            </div>
+            <button id="btn-run-sim" class="w-full py-2 rounded-md bg-slate-900 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+              Run Simulation
+            </button>
+          </div>
+
+          <!-- Drag-and-Drop Board -->
+          <div class="pt-4 border-t border-slate-100 space-y-2.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Drag Unassigned Student onto Member (Replace) or Team (Add)
+            </div>
+            <div id="sim-drag-source" class="flex flex-wrap gap-1.5"></div>
+            <div id="sim-drop-teams" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[300px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Right Comparison Output -->
+        <div class="lg:col-span-7">
+          <div id="sim-results-panel" class="bg-white border border-slate-200 rounded-lg p-5 min-h-[420px]">
+            <div class="py-20 text-center text-slate-400 text-xs">
+              <p class="font-semibold text-slate-600 text-sm">Ready to Simulate</p>
+              <p class="mt-1">Choose a preset above, configure a custom action, or drag an unassigned student onto any team.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white mt-auto">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+      <span>KBSE Final Project (RSBP) — Student Team Compatibility Assessment &amp; Role Recommendation</span>
+      <span id="footer-status" class="font-mono-num text-slate-400"></span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
