@@ -23,6 +23,7 @@ import type {
   TeamAssessment,
 } from "../types";
 import { PenaltyChips, ScoreBar, shortRole, StatusBadge } from "../components/Badge";
+import { OntologyConceptView } from "../components/OntologyConceptView";
 
 export interface GraphPageProps {
   teams: TeamAssessment[];
@@ -308,6 +309,7 @@ function GraphPageInner({
   selectedProject,
   theme = "light",
 }: GraphPageProps) {
+  const [graphMode, setGraphMode] = useState<"data" | "ontology">("data");
   const containerRef = useRef<HTMLDivElement | null>(null);
   const networkRef = useRef<Network | null>(null);
 
@@ -1388,6 +1390,10 @@ function GraphPageInner({
     { key: "skillExpLinks", label: "Skill / Exp Links", color: "#0284c7", style: "solid" },
   ];
 
+  if (graphMode === "ontology") {
+    return <OntologyConceptView theme={theme} onBackToData={() => setGraphMode("data")} />;
+  }
+
   return (
     <div className="graph-shell">
       {error && <div className="banner banner-error">{error}</div>}
@@ -1404,6 +1410,16 @@ function GraphPageInner({
       )}
 
       {/* Top Quick Layer Presets & Stats Bar */}
+      <div className="graph-toolbar" style={{ marginBottom: 8 }}>
+        <div>
+          <div className="card-title">Graph View</div>
+          <p className="card-subtitle" style={{ margin: "3px 0 0" }}>Switch between project data and ontology concepts.</p>
+        </div>
+        <div className="row-wrap" style={{ gap: 6 }}>
+          <button type="button" className="btn btn-primary btn-sm" aria-pressed="true">Data Graph</button>
+          <button type="button" className="btn btn-outline-ink btn-sm" onClick={() => setGraphMode("ontology")}>Ontology Concepts</button>
+        </div>
+      </div>
       <div className="graph-toolbar">
         <div className="row-wrap" style={{ gap: 8 }}>
           <span className="rail-section-title" style={{ marginBottom: 0 }}>
